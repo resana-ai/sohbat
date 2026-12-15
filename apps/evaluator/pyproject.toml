@@ -1,0 +1,23 @@
+[project]
+name = "sohbat-evaluator"
+version = "0.1.0"                       # release-please bumps it
+description = "sohbat-evaluator: evidence-based scoring, practice feedback and the interview copilot module. Text in, text out: no face, tone or emotion analysis."
+requires-python = ">=3.14"
+dependencies = [
+  "sohbat-api",
+  "sohbat-common",
+  "anyio>=4.15",
+  "structlog>=26.1",
+  "prometheus-client>=0.26",
+]
+
+[project.scripts]
+sohbat-evaluator = "sohbat_evaluator.__main__:run"
+
+[tool.uv.sources]
+sohbat-api = { workspace = true }
+sohbat-common = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.13"]
+build-backend = "uv_build"

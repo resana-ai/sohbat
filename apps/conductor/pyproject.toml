@@ -1,0 +1,29 @@
+[project]
+name = "sohbat-conductor"
+version = "0.1.0"                       # release-please bumps it
+description = "sohbat-conductor: the real-time interviewer. Turn taking, fixed questions and controlled follow-ups over a transport (text over Valkey today, LiveKit in sohbat-media)."
+requires-python = ">=3.14"
+dependencies = [
+  "sohbat-common",
+  "anyio>=4.15",
+  "httpx>=0.28",
+  "redis>=8.1",
+  "structlog>=26.1",
+  "prometheus-client>=0.26",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "livekit-api>=1.0",
+]
+
+[project.scripts]
+sohbat-conductor = "sohbat_conductor.__main__:run"
+
+[project.optional-dependencies]
+livekit = ["livekit-agents>=1.2"]
+
+[tool.uv.sources]
+sohbat-common = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.13"]
+build-backend = "uv_build"

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sohbat.resana.ai/contracts/events/sohbat.report.ready.json",
+  "title": "sohbat.report.ready",
+  "description": "A report can be read through the API; it carries no score and never a decision.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "sohbat.report.ready"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "external_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Ref"
+        },
+        "rubric_version": {
+          "title": "Rubric Version",
+          "type": "string"
+        },
+        "needs_human_review": {
+          "const": true,
+          "default": true,
+          "title": "Needs Human Review",
+          "type": "boolean"
+        },
+        "report_url": {
+          "title": "Report Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_id",
+        "session_id",
+        "tenant_id",
+        "rubric_version",
+        "report_url"
+      ],
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_06H88QNK6XR3F5FWDC6K0HM0Q0",
+      "source": "http://sohbat.localhost:3800",
+      "type": "sohbat.report.ready",
+      "time": "2026-12-17T14:30:00Z",
+      "datacontenttype": "application/json",
+      "tenantid": "org_06H887JC6XSD1FSMZQ6DEA9HM8",
+      "subject": "ses_06H88QNK6XR3F5FWDC6K0HM0Q0",
+      "data": {
+        "report_id": "rep_06H88QPPPPPPPPPPPPPPPPPPPP",
+        "session_id": "ses_06H88QNK6XR3F5FWDC6K0HM0Q0",
+        "tenant_id": "org_06H887JC6XSD1FSMZQ6DEA9HM8",
+        "external_ref": "kadr:app_demo1",
+        "rubric_version": "sha256:bdddeeb4739c.r0",
+        "needs_human_review": true,
+        "report_url": "http://sohbat.localhost:3800/org/sessions/ses_06H88QNK6XR3F5FWDC6K0HM0Q0"
+      }
+    }
+  ]
+}

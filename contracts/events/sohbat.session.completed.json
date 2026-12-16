@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sohbat.resana.ai/contracts/events/sohbat.session.completed.json",
+  "title": "sohbat.session.completed",
+  "description": "An interview session ended (Kadr and Niroo move the candidate's stage).",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "sohbat.session.completed"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "ai_interview",
+            "live"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "interview_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interview Id"
+        },
+        "invitation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invitation Id"
+        },
+        "external_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Ref"
+        },
+        "mode": {
+          "enum": [
+            "voice",
+            "audio_low",
+            "text",
+            "async"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "completion": {
+          "enum": [
+            "full",
+            "partial"
+          ],
+          "title": "Completion",
+          "type": "string"
+        },
+        "ended_at": {
+          "format": "date-time",
+          "title": "Ended At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "tenant_id",
+        "type",
+        "mode",
+        "completion",
+        "ended_at"
+      ],
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_06H88QNK6XR3F5FWDC6K0HM0Q0",
+      "source": "http://sohbat.localhost:3800",
+      "type": "sohbat.session.completed",
+      "time": "2026-12-17T14:30:00Z",
+      "datacontenttype": "application/json",
+      "tenantid": "org_06H887JC6XSD1FSMZQ6DEA9HM8",
+      "subject": "ses_06H88QNK6XR3F5FWDC6K0HM0Q0",
+      "data": {
+        "session_id": "ses_06H88QNK6XR3F5FWDC6K0HM0Q0",
+        "tenant_id": "org_06H887JC6XSD1FSMZQ6DEA9HM8",
+        "type": "ai_interview",
+        "interview_id": "int_06H88PZK35TP9AB6MD9K6532MC",
+        "invitation_id": "sinv_06H88Q0AAAAAAAAAAAAAAAAAAA",
+        "external_ref": "kadr:app_demo1",
+        "mode": "text",
+        "completion": "full",
+        "ended_at": "2026-12-17T14:30:00Z"
+      }
+    }
+  ]
+}

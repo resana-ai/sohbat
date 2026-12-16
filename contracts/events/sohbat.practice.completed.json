@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sohbat.resana.ai/contracts/events/sohbat.practice.completed.json",
+  "title": "sohbat.practice.completed",
+  "description": "A practice session finished (Jooya reads it with the user's grant; analytics).",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "sohbat.practice.completed"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "template_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template Id"
+        },
+        "language": {
+          "enum": [
+            "fa",
+            "en"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "voice",
+            "audio_low",
+            "text",
+            "async"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "duration_sec": {
+          "title": "Duration Sec",
+          "type": "integer"
+        },
+        "competency_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Competency Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "user_id",
+        "language",
+        "mode",
+        "duration_sec",
+        "competency_ids"
+      ],
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_06H88QNK6XR3F5FWDC6K0HM0Q0",
+      "source": "http://sohbat.localhost:3800",
+      "type": "sohbat.practice.completed",
+      "time": "2026-12-17T14:30:00Z",
+      "datacontenttype": "application/json",
+      "tenantid": "usr_06H887GB9SV23BNM927BEMXAXG",
+      "subject": "usr_06H887GB9SV23BNM927BEMXAXG",
+      "data": {
+        "session_id": "ses_06H88QNK6XR3F5FWDC6K0HM0Q0",
+        "user_id": "usr_06H887GB9SV23BNM927BEMXAXG",
+        "template_id": "tpl_customer_support",
+        "language": "en",
+        "mode": "text",
+        "duration_sec": 612,
+        "competency_ids": [
+          "cmp_customer_problem_solving",
+          "cmp_ownership"
+        ]
+      }
+    }
+  ]
+}

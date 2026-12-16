@@ -1,0 +1,82 @@
+[project]
+name = "sohbat-workspace"
+version = "0.0.0"
+requires-python = ">=3.14"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["apps/api", "apps/conductor", "apps/evaluator", "packages/py-common"]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17",
+  "mypy>=2.4",
+  "pytest>=9.1",
+  "pytest-cov>=7.1",
+  "anyio>=4.15",
+  "hypothesis>=6.170",
+  "polyfactory>=3.5",
+  "respx>=0.23",
+  "testcontainers[postgres]>=4.15",
+  "schemathesis>=4.32",
+]
+docs = ["diagrams>=0.25"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["apps/*/src/*/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "S", "ASYNC", "PT", "SIM", "PERF", "RUF", "DTZ", "TRY", "FAST"]
+ignore = ["TRY003", "RUF001", "RUF002", "RUF003", "E501"]  # Persian text in messages and docstrings is intentional
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "PLR2004", "E501"]  # Persian fixtures read best unwrapped
+"docs/diagrams/*.py" = ["S310"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sohbat_api", "sohbat_common", "sohbat_conductor", "sohbat_evaluator"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["apps/api/src", "apps/conductor/src", "apps/evaluator/src", "packages/py-common/src"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["testcontainers.*", "testcontainers.community.*", "aiokafka.*", "asyncpg.*", "jsonschema.*", "schemathesis.*", "diagrams.*", "boto3.*", "botocore.*", "livekit.*", "yaml", "support"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["apps.*.tests.*", "packages.*.tests.*"]
+disallow_untyped_defs = false  # fixtures and tests read best without annotations (as in Tik)
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_any_generics = false
+warn_return_any = false
+warn_unused_ignores = false
+disable_error_code = ["union-attr"]  # a missing row fails the test on that very line
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+testpaths = ["apps", "packages"]
+markers = [
+  "integration: needs Docker (Testcontainers)",
+  "contract: OpenAPI and Platform API contract tests",
+]
+filterwarnings = ["error", "ignore::DeprecationWarning:testcontainers.*", "ignore::DeprecationWarning:docker.*"]
+
+[tool.coverage.run]
+branch = true
+source = ["apps/api/src", "apps/conductor/src", "apps/evaluator/src", "packages/py-common/src"]
+omit = ["*/migrations/*", "*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]

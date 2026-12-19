@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "@resana/ui/styles.css";
+
+/* Product-specific utilities go below; tokens and components come from @resana/ui. */
+
+/* Keep the disclosure readable next to the language and theme controls. */
+.room-bar [data-slot="badge"] {
+  height: auto;
+  min-height: 1.5rem;
+  flex-shrink: 1;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  padding-block: 0.125rem;
+}
+.room-controls button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+.room-controls:has(noscript a) button {
+  display: none;
+}
+@media (max-width: 24rem) {
+  .room-bar [data-slot="badge"] {
+    padding-inline: 0.25rem;
+  }
+  .room-bar [data-slot="badge"] svg {
+    display: none;
+  }
+}
+
+.interview-head {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.1rem 1.2rem;
+}
+.interview-head li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.interview-head svg {
+  color: var(--accent);
+}
+.code-studio {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #343e5a;
+  background: #121930;
+  color: #ecf2ff;
+  font-size: 0.86rem;
+  box-shadow: 0 8px 30px #05091819;
+}
+.code-studio :is(header, h2, h3, .code-actions, button) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.code-studio header,
+.code-studio h3 {
+  padding: 0.8rem 1rem;
+  justify-content: space-between;
+  background: #1d2844;
+  font-weight: 650;
+}
+.code-studio h2 svg {
+  color: #74ded3;
+}
+.code-studio :is(select, button) {
+  border-radius: 8px;
+  background: #263250;
+  color: inherit;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #43557c;
+  cursor: pointer;
+}
+.code-studio :is(pre, textarea) {
+  display: block;
+  background: #0a1123;
+  color: #bcf5dd;
+  width: 100%;
+  line-height: 1.7;
+  font-family: ui-monospace, monospace;
+  tab-size: 4;
+  padding: 1rem;
+  max-height: 27rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code-studio :focus-visible {
+  outline: 2px solid #83decf;
+  outline-offset: -2px;
+}
+.code-studio summary {
+  cursor: pointer;
+  padding: 0.55rem 1rem;
+  border-block-end: 1px solid #2e3b5d;
+}
+.code-studio .code-actions {
+  padding: 0.8rem 1rem;
+  flex-wrap: wrap;
+}
+.code-studio button:first-child {
+  background: #80ebce;
+  color: #101e27;
+  border-color: transparent;
+  font-weight: 700;
+}
+.code-studio button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.code-studio button:enabled:hover {
+  filter: brightness(1.13);
+}
+.code-studio p {
+  padding: 0 1rem 0.85rem;
+  color: #c2cbe1;
+  line-height: 1.7;
+  font-size: 0.8rem;
+}

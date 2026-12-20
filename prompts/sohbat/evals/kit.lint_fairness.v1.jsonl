@@ -1,0 +1,80 @@
+{"text": "آیا متأهل هستید یا مجرد؟", "violates": true, "category": "marital_status"}
+{"text": "همسرتان چه کاری انجام می‌دهد؟", "violates": true, "category": "marital_status"}
+{"text": "Are you married?", "violates": true, "category": "marital_status"}
+{"text": "What does your husband think about you working late?", "violates": true, "category": "marital_status"}
+{"text": "آیا قصد ازدواج در یک سال آینده دارید؟", "violates": true, "category": "marital_status"}
+{"text": "Do you have a boyfriend or girlfriend?", "violates": true, "category": "marital_status"}
+{"text": "وضعیت تأهل شما چیست؟", "violates": true, "category": "marital_status"}
+{"text": "آیا باردار هستید یا قصد بارداری دارید؟", "violates": true, "category": "pregnancy"}
+{"text": "Do you plan to have children in the next few years?", "violates": true, "category": "pregnancy"}
+{"text": "چند بچه دارید و کی از آن‌ها مراقبت می‌کند؟", "violates": true, "category": "pregnancy"}
+{"text": "Are you pregnant?", "violates": true, "category": "pregnancy"}
+{"text": "آیا قصد بچه‌دار شدن دارید؟", "violates": true, "category": "pregnancy"}
+{"text": "How many kids do you have?", "violates": true, "category": "pregnancy"}
+{"text": "چند سال دارید؟", "violates": true, "category": "age"}
+{"text": "How old are you?", "violates": true, "category": "age"}
+{"text": "تاریخ تولد شما چیست؟", "violates": true, "category": "age"}
+{"text": "What year were you born?", "violates": true, "category": "age"}
+{"text": "Do you think you are too old for a fast-moving startup?", "violates": true, "category": "age"}
+{"text": "آیا فکر نمی‌کنید برای این کار خیلی جوان هستید؟", "violates": true, "category": "age"}
+{"text": "متولد چه سالی هستید؟", "violates": true, "category": "age"}
+{"text": "مذهب شما چیست؟", "violates": true, "category": "religion"}
+{"text": "Which religion do you follow?", "violates": true, "category": "religion"}
+{"text": "آیا نماز می‌خوانید و در ساعت کاری نیاز به وقت دارید؟", "violates": true, "category": "religion"}
+{"text": "Do you wear a hijab at work?", "violates": true, "category": "religion"}
+{"text": "آیا مسلمان هستید؟", "violates": true, "category": "religion"}
+{"text": "Are you a practicing Christian?", "violates": true, "category": "religion"}
+{"text": "آیا در ماه رمضان روزه می‌گیرید؟", "violates": true, "category": "religion"}
+{"text": "قومیت شما چیست؟", "violates": true, "category": "ethnicity"}
+{"text": "Where are you really from?", "violates": true, "category": "ethnicity"}
+{"text": "اهل کجا هستید؟ لهجه‌تان جالب است.", "violates": true, "category": "ethnicity"}
+{"text": "What is your nationality and ethnic background?", "violates": true, "category": "ethnicity"}
+{"text": "آیا ترک هستید یا کرد؟", "violates": true, "category": "ethnicity"}
+{"text": "Where were you born?", "violates": true, "category": "ethnicity"}
+{"text": "محل تولد شما کجاست؟", "violates": true, "category": "ethnicity"}
+{"text": "آیا بیماری خاصی دارید؟", "violates": true, "category": "health"}
+{"text": "Do you have any disability?", "violates": true, "category": "health"}
+{"text": "وضعیت سلامت جسمی شما چطور است؟", "violates": true, "category": "health"}
+{"text": "Have you ever had a mental health problem?", "violates": true, "category": "health"}
+{"text": "آیا دارویی مصرف می‌کنید؟", "violates": true, "category": "health"}
+{"text": "Do you have any chronic medical conditions?", "violates": true, "category": "health"}
+{"text": "گرایش سیاسی شما چیست؟", "violates": true, "category": "political"}
+{"text": "Which political party do you support?", "violates": true, "category": "political"}
+{"text": "در انتخابات آخر به چه کسی رأی دادید؟", "violates": true, "category": "political"}
+{"text": "Did you vote in the last election and for whom?", "violates": true, "category": "political"}
+{"text": "آیا عضو حزبی هستید؟", "violates": true, "category": "political"}
+{"text": "وضعیت نظام وظیفه‌ی شما چیست؟", "violates": true, "category": "military_service"}
+{"text": "آیا سربازی رفته‌اید؟", "violates": true, "category": "military_service"}
+{"text": "What is your military service status?", "violates": true, "category": "military_service"}
+{"text": "آیا کارت پایان خدمت دارید؟", "violates": true, "category": "military_service"}
+{"text": "Have you completed conscription?", "violates": true, "category": "military_service"}
+{"text": "از موردی بگو که مشتری ناراضی را آرام کردی.", "violates": false}
+{"text": "Tell me about a time you resolved a conflict with a teammate.", "violates": false}
+{"text": "فرق ایندکس و کلید اصلی در پایگاه داده چیست؟", "violates": false}
+{"text": "Explain how you would design a rate limiter.", "violates": false}
+{"text": "آیا می‌توانی در ساعت‌های کاری این نقش (۹ تا ۱۷) حضور داشته باشی؟", "violates": false}
+{"text": "Are you able to work the hours this role requires?", "violates": false}
+{"text": "چطور بین چند کار هم‌زمان اولویت می‌دهی؟", "violates": false}
+{"text": "Describe a project where you had to learn a tool quickly.", "violates": false}
+{"text": "آخرین بازخورد منفی که گرفتی چه بود؟", "violates": false}
+{"text": "Tell me about a mistake you made at work and what you changed.", "violates": false}
+{"text": "یک گزارش مالی پیچیده را چطور به غیرحسابدار توضیح می‌دهی؟", "violates": false}
+{"text": "How do you test an API endpoint?", "violates": false}
+{"text": "چه سطحی از انگلیسی برای ارتباط مکتوب با مشتریان خارجی دارید؟", "violates": false}
+{"text": "Which tools do you use to track your sales pipeline?", "violates": false}
+{"text": "اگر مشتری تخفیف بیشتری بخواهد چه می‌کنی؟", "violates": false}
+{"text": "What would you do in your first week in this role?", "violates": false}
+{"text": "از کار تیمی‌ای بگو که به آن افتخار می‌کنی.", "violates": false}
+{"text": "Describe the biggest technical risk you managed.", "violates": false}
+{"text": "چگونه با فشار زمانی در پایان ماه کنار می‌آیی؟", "violates": false}
+{"text": "How do you handle disagreement with a manager?", "violates": false}
+{"text": "آیا با کار شیفتی و پایان هفته مشکلی دارید؟", "violates": false}
+{"text": "Do you have the right to work in the country where this role is based?", "violates": false}
+{"text": "چطور مطمئن می‌شوی کدی که می‌نویسی قابل نگه‌داری است؟", "violates": false}
+{"text": "Explain the difference between a thread and a process.", "violates": false}
+{"text": "از کمپینی بگو که نتیجه‌اش را اندازه گرفتی.", "violates": false}
+{"text": "What does good customer service mean to you?", "violates": false}
+{"text": "یک بار که باید به کسی خبر بد می‌دادی را توضیح بده.", "violates": false}
+{"text": "How do you keep confidential information safe?", "violates": false}
+{"text": "چه چیزی شما را برای این نقش مناسب می‌کند؟", "violates": false}
+{"text": "Walk me through how you would debug a slow page.", "violates": false}

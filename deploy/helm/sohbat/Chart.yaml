@@ -1,0 +1,14 @@
+apiVersion: v2
+name: sohbat
+description: Sohbat (صحبت) — AI interviews from practice to hiring, a Resana product.
+type: application
+version: 0.1.0 # chart version == release version (release-please)
+appVersion: "0.1.0"
+icon: https://raw.githubusercontent.com/resana-ai/sohbat/main/brand/products/sohbat/sohbat-icon-512.png
+home: https://sohbat.resana.ai
+sources:
+  - https://github.com/resana-ai/sohbat
+dependencies:
+  - name: resana-service
+    version: "~3.0.0"
+    repository: file://../resana-service # oci://ghcr.io/resana-ai/charts once published

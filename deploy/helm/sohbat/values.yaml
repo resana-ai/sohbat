@@ -1,0 +1,281 @@
+# Override these defaults with an environment-specific values file.
+# values.schema.json validates the merged values.
+# Sohbat runs on Resana Core v2: sign-in, the Platform API and the MCP gateway are Core's.
+
+environment: production
+team: sohbat
+
+image:
+  registry: ghcr.io
+  repository: resana-ai/sohbat
+  tag: "" # defaults to .Chart.AppVersion
+  digests: {}
+  requireDigests: false
+  pullPolicy: IfNotPresent
+
+host: sohbat.resana.ai
+gateway: { name: public, namespace: envoy-gateway-system, sectionName: https }
+
+kafka:
+  bootstrap: kafka-bootstrap.kafka.svc:9092
+
+components:
+  # sohbat-web: practice, kits, rounds, reports and the interview assistant (Next.js, BFF).
+  web:
+    enabled: true
+    port: 3000
+    path: /
+    replicas: 2
+    env:
+      HOSTNAME: "0.0.0.0" # Kubernetes sets HOSTNAME to the pod name; Next listens on it
+    resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 384Mi } }
+    autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 8, targetCPU: 70 }
+    pdb: { minAvailable: 1 }
+    probes: { liveness: /api/healthz, readiness: /api/healthz }
+    ingressFrom: [gateway]
+    egressTo: [api, core, otel]
+  # sohbat-room: the candidate's interview room on its own host (no sign-in, a light bundle, PWA).
+  room:
+    enabled: true
+    port: 3000
+    host: room.sohbat.resana.ai
+    path: /
+    replicas: 3
+    env:
+      HOSTNAME: "0.0.0.0"
+      APP_URL: https://room.sohbat.resana.ai
+    resources: { requests: { cpu: 100m, memory: 160Mi }, limits: { memory: 320Mi } }
+    autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 20, targetCPU: 65 }
+    pdb: { minAvailable: 2 }
+    probes: { liveness: /api/healthz, readiness: /api/healthz }
+    ingressFrom: [gateway]
+    egressTo: [api, otel]
+  api:
+    enabled: true
+    port: 8000
+    path: /api
+    rewritePrefix: / # FastAPI runs with root_path=/api
+    args: ["sohbat_api"]
+    replicas: 3
+    resources: { requests: { cpu: 250m, memory: 256Mi }, limits: { memory: 512Mi } }
+    autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 20, targetCPU: 65 }
+    pdb: { minAvailable: 2 }
+    probes: { liveness: /livez, readiness: /readyz, startup: /livez }
+    metrics: true
+    ingressFrom: [gateway, web, room, conductor, evaluator, monitoring, core, media]
+    egressTo: [postgres, valkey, kafka, core, media, s3, otel]
+  # The transactional outbox → Kafka as CloudEvents (sohbat.*); audit entries go to Core's trail.
+  relay:
+    enabled: true
+    image: api
+    args: ["sohbat_api.events.relay"]
+    replicas: 1
+    resources: { requests: { cpu: 50m, memory: 160Mi }, limits: { memory: 320Mi } }
+    terminationGracePeriodSeconds: 30
+    ingressFrom: []
+    egressTo: [postgres, kafka, core, otel]
+  # Core events (core.*) and Vaght's, idempotent through processed_events; KEDA follows the lag.
+  consumer:
+    enabled: true
+    image: api
+    args: ["sohbat_api.events.consumer"]
+    replicas: 1
+    resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 384Mi } }
+    keda:
+      { enabled: true, minReplicas: 1, maxReplicas: 4, topic: core.dsr, consumerGroup: sohbat-api, lagThreshold: "100" }
+    terminationGracePeriodSeconds: 30
+    ingressFrom: []
+    egressTo: [postgres, kafka, core, s3, otel]
+  # sohbat-conductor: the realtime interviewer, up to 20 sessions a pod; it joins LiveKit rooms as
+  # a participant and calls Core for speech-to-text and follow-up choice. Metrics on 8801.
+  conductor:
+    enabled: true
+    image: conductor
+    port: 8801
+    args: ["sohbat_conductor"]
+    replicas: 2
+    resources: { requests: { cpu: 500m, memory: 512Mi }, limits: { memory: 1Gi } }
+    keda:
+      {
+        enabled: true,
+        minReplicas: 2,
+        maxReplicas: 30,
+        cpu: 55,
+        cron: [{ start: "0 8 * * *", end: "0 23 * * *", replicas: 4 }],
+      }
+    pdb: { minAvailable: 1 }
+    probes: { liveness: /livez, readiness: /readyz }
+    metrics: true
+    terminationGracePeriodSeconds: 120 # a session in progress finishes its turn
+    ingressFrom: [monitoring]
+    egressTo: [api, valkey, core, media, otel]
+  # sohbat-evaluator: evidence-based reports, practice feedback and scorecard drafts from the queue.
+  evaluator:
+    enabled: true
+    image: evaluator
+    port: 8802
+    args: ["sohbat_evaluator"]
+    replicas: 2
+    resources: { requests: { cpu: 250m, memory: 384Mi }, limits: { memory: 768Mi } }
+    keda: { enabled: true, minReplicas: 2, maxReplicas: 12, cpu: 65 }
+    pdb: { minAvailable: 1 }
+    probes: { liveness: /livez, readiness: /readyz }
+    metrics: true
+    terminationGracePeriodSeconds: 60
+    ingressFrom: [monitoring]
+    egressTo: [postgres, core, otel]
+
+# One CronJob per row of the "background jobs" table of the spec (python -m <module>); every job is
+# idempotent (a rerun after a crash changes nothing twice).
+cronJobs:
+  - { name: expire-invitations, schedule: "3 * * * *", args: ["sohbat_api.jobs.expire_invitations"] }
+  - { name: send-invitations, schedule: "*/15 * * * *", args: ["sohbat_api.jobs.send_invitations"] }
+  - { name: remind-invitations, schedule: "7,22,37,52 * * * *", args: ["sohbat_api.jobs.remind_invitations"] }
+  - { name: remind-plans, schedule: "2,17,32,47 * * * *", args: ["sohbat_api.jobs.remind_plans"] }
+  - { name: close-orphans, schedule: "*/5 * * * *", args: ["sohbat_api.jobs.close_orphans"] }
+  - { name: delete-practice-audio, schedule: "13 * * * *", args: ["sohbat_api.jobs.delete_practice_audio"] }
+  - { name: apply-retention, schedule: "0 1 * * *", args: ["sohbat_api.jobs.apply_retention"] }
+  - { name: reconcile-usage, schedule: "30 1 * * *", args: ["sohbat_api.jobs.reconcile_usage"] }
+  - { name: remind-reviews, schedule: "30 5 * * *", args: ["sohbat_api.jobs.remind_reviews"] }
+  - { name: prebuild-audio, schedule: "*/10 * * * *", args: ["sohbat_api.jobs.prebuild_audio"] }
+  - { name: requeue-evaluations, schedule: "*/10 * * * *", args: ["sohbat_api.jobs.requeue_stale_evaluations"] }
+
+migrations:
+  enabled: true
+  component: api
+  args: ["sohbat_api.migrate", "upgrade", "head"]
+
+jobResources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+
+smokeTest:
+  component: api
+
+# Non-secret settings shared by every component (values may use templates). Core v2 is one origin:
+# the issuer, the JWKS, the token endpoint, the Platform API and the MCP gateway.
+config:
+  SOHBAT_ENV: '{{ .Values.environment | replace "production" "prod" }}'
+  SOHBAT_ROOT_PATH: /api
+  SOHBAT_PUBLIC_URL: "https://{{ .Values.host }}"
+  SOHBAT_WEB_URL: "https://{{ .Values.host }}"
+  SOHBAT_ROOM_URL: "https://{{ .Values.components.room.host }}"
+  SOHBAT_REDIS_URL: redis://valkey.valkey.svc:6379/0
+  SOHBAT_KAFKA_BOOTSTRAP: "{{ .Values.kafka.bootstrap }}"
+  SOHBAT_OIDC_ISSUER: https://core.resana.ai
+  SOHBAT_OIDC_JWKS_URL: https://core.resana.ai/.well-known/jwks.json
+  SOHBAT_OIDC_AUDIENCE: sohbat
+  SOHBAT_PLATFORM_API_URL: http://core-api.core.svc:8080/platform/v1
+  SOHBAT_PLATFORM_TOKEN_URL: http://core-api.core.svc:8080/oauth/token
+  SOHBAT_PLATFORM_CLIENT_ID: sohbat-api
+  SOHBAT_CORE_REGISTER: "false" # Core reads deploy/resana/product.yaml
+  SOHBAT_S3_ENDPOINT: http://minio.minio.svc:9000
+  SOHBAT_S3_BUCKET: sohbat
+  SOHBAT_LIVEKIT_URL: http://livekit.sohbat-media.svc:7880
+  SOHBAT_LIVEKIT_PUBLIC_URL: wss://rtc.sohbat.resana.ai
+  SOHBAT_LIVEKIT_RECORDING: "true"
+  SOHBAT_OTEL_ENDPOINT: http://otel-collector.observability.svc:4318
+  SOHBAT_MCP_ALLOWED_HOSTS: '["{{ .Values.host }}","{{ .Release.Name }}-api.{{ .Release.Namespace }}.svc:8000"]'
+  SOHBAT_PUBLIC_LINK_OTP: "true"
+  SOHBAT_CONDUCTOR_ENV: '{{ .Values.environment | replace "production" "prod" }}'
+  SOHBAT_CONDUCTOR_API_URL: "http://{{ .Release.Name }}-api:8000"
+  SOHBAT_CONDUCTOR_REDIS_URL: redis://valkey.valkey.svc:6379/0
+  SOHBAT_CONDUCTOR_PLATFORM_API_URL: http://core-api.core.svc:8080/platform/v1
+  SOHBAT_CONDUCTOR_PLATFORM_TOKEN_URL: http://core-api.core.svc:8080/oauth/token
+  SOHBAT_CONDUCTOR_PLATFORM_CLIENT_ID: sohbat-api
+  SOHBAT_CONDUCTOR_LIVEKIT_URL: http://livekit.sohbat-media.svc:7880
+  SOHBAT_CONDUCTOR_SPEECH_ENABLED: "true"
+  API_INTERNAL_URL: "http://{{ .Release.Name }}-api:8000"
+  APP_URL: "https://{{ .Values.host }}"
+  ROOM_URL: "https://{{ .Values.components.room.host }}"
+  OIDC_ISSUER: https://core.resana.ai
+  OIDC_CLIENT_ID: sohbat-web
+  OIDC_SCOPES: >-
+    openid profile email offline_access sohbat.practice:write sohbat.kits:read sohbat.kits:write sohbat.interviews:read sohbat.interviews:write sohbat.reports:read sohbat.reviews:write sohbat.live:write sohbat.org:admin core.ai:use core.agents:write core.approvals:write
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc:4318
+
+# Vault KV path read by External Secrets: SOHBAT_SECRET_KEY, SOHBAT_PLATFORM_CLIENT_SECRET,
+# SOHBAT_CONDUCTOR_PLATFORM_CLIENT_SECRET, SOHBAT_S3_ACCESS_KEY, SOHBAT_S3_SECRET_KEY,
+# SOHBAT_LIVEKIT_API_KEY, SOHBAT_LIVEKIT_API_SECRET, SESSION_SECRET, pg_username, pg_password.
+secrets:
+  store: vault
+  storeKind: ClusterSecretStore
+  path: products/sohbat
+  refreshInterval: 1h
+  databaseUrlKey: SOHBAT_DATABASE_URL
+
+postgres:
+  enabled: true
+  instances: 3
+  storage: 50Gi
+  database: sohbat
+  owner: sohbat
+  poolerInstances: 2
+  parameters: { max_connections: "200", shared_buffers: "1GB" }
+  backups: { enabled: true, objectStore: sohbat-backups }
+
+networkPolicy:
+  enabled: true
+  monitoringNamespace: monitoring
+  # Named egress targets that components list in egressTo (components and "postgres" are built in).
+  targets:
+    kafka:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kafka } } }]
+      ports: [{ port: 9092, protocol: TCP }]
+    core:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: core } } }]
+      ports: [{ port: 8080, protocol: TCP }]
+    valkey:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: valkey } } }]
+      ports: [{ port: 6379, protocol: TCP }]
+    s3:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: minio } } }]
+      ports: [{ port: 9000, protocol: TCP }]
+    # sohbat-media (LiveKit): the server API and the signalling port; media itself goes between the
+    # candidate's browser and the media node, not through these pods.
+    media:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: sohbat-media } } }]
+      ports: [{ port: 7880, protocol: TCP }, { port: 7881, protocol: TCP }]
+    otel:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: observability } } }]
+      ports: [{ port: 4317, protocol: TCP }, { port: 4318, protocol: TCP }]
+  jobEgressTo: [postgres, kafka, core, valkey, s3, otel, api]
+
+# Production canary for the API and both web apps (gitops turns this on per environment).
+rollouts:
+  enabled: false
+  components: [api, web, room]
+  prometheus: http://prometheus.monitoring.svc:9090
+
+# SLOs of the spec (§12), as code (Sloth). {{ .service }} is the component's service name.
+slos:
+  - component: api
+    name: availability
+    objective: 99.9
+    description: Sohbat API answers without server errors
+    alert: SohbatApiAvailability
+    runbook: api-availability
+    errorQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}",http_response_status_code=~"5.."}[{{ "{{" }}.window{{ "}}" }}]))'
+    totalQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}"}[{{ "{{" }}.window{{ "}}" }}]))'
+  - component: api
+    name: latency
+    objective: 99
+    description: 99% of Sohbat API requests finish within 500 ms
+    alert: SohbatApiLatency
+    runbook: api-latency
+    errorQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}"}[{{ "{{" }}.window{{ "}}" }}])) - sum(rate(http_server_request_duration_seconds_bucket{service="{{ .service }}",le="0.5"}[{{ "{{" }}.window{{ "}}" }}]))'
+    totalQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}"}[{{ "{{" }}.window{{ "}}" }}]))'
+  - component: conductor
+    name: turns
+    objective: 99
+    description: 99% of interview turns are answered by the interviewer within 1.2 seconds
+    alert: SohbatConductorTurns
+    runbook: conductor-capacity
+    errorQuery: 'sum(rate(sohbat_conductor_turn_seconds_count[{{ "{{" }}.window{{ "}}" }}])) - sum(rate(sohbat_conductor_turn_seconds_bucket{le="1.2"}[{{ "{{" }}.window{{ "}}" }}]))'
+    totalQuery: 'sum(rate(sohbat_conductor_turn_seconds_count[{{ "{{" }}.window{{ "}}" }}]))'
+  - component: evaluator
+    name: reports
+    objective: 99
+    description: Reports and practice feedback are produced without a failed job
+    alert: SohbatEvaluatorJobs
+    runbook: evaluation-queue
+    errorQuery: 'sum(rate(sohbat_evaluator_jobs_total{result=~"retry|dead"}[{{ "{{" }}.window{{ "}}" }}]))'
+    totalQuery: 'sum(rate(sohbat_evaluator_jobs_total[{{ "{{" }}.window{{ "}}" }}]))'

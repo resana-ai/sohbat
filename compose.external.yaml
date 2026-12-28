@@ -1,0 +1,177 @@
+# External Resana Core and data services. Use this file alone. See docs/external-core.md.
+name: resana-sohbat
+
+x-api: &api
+  build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+  restart: unless-stopped
+  env_file:
+    - path: "${SOHBAT_EXTRA_ENV_FILE:-./.env.production.local}"
+      required: false
+  environment: &api-env
+    SOHBAT_ENV: "prod"
+    SOHBAT_PORT: "8000"
+    SOHBAT_TAVAN_ENABLED: "${SOHBAT_TAVAN_ENABLED:-false}"
+    SOHBAT_TAVAN_URL: "${TAVAN_API_URL:-http://tavan-api:8000}"
+    SOHBAT_PLATFORM_MODE: "http"
+    SOHBAT_PUBLIC_URL: "${SOHBAT_WEB_URL:?required}"
+    SOHBAT_ROOM_URL: "${SOHBAT_ROOM_URL:?required}"
+    SOHBAT_OIDC_ISSUER: "${CORE_PUBLIC_URL:?required}"
+    SOHBAT_OIDC_JWKS_URL: "${CORE_INTERNAL_URL:?required}/.well-known/jwks.json"
+    SOHBAT_PLATFORM_API_URL: "${CORE_INTERNAL_URL:?required}/platform/v1"
+    SOHBAT_PLATFORM_TOKEN_URL: "${CORE_INTERNAL_URL:?required}/oauth/token"
+    SOHBAT_PLATFORM_CLIENT_ID: "sohbat-api"
+    SOHBAT_PLATFORM_CLIENT_SECRET: "${SOHBAT_PLATFORM_CLIENT_SECRET:?required}"
+    SOHBAT_DATABASE_URL: "${SOHBAT_DATABASE_URL:?required}"
+    SOHBAT_REDIS_URL: "${SOHBAT_REDIS_URL:?required}"
+    SOHBAT_KAFKA_BOOTSTRAP: "${KAFKA_BOOTSTRAP:?required}"
+    SOHBAT_SECRET_KEY: "${SOHBAT_SECRET_KEY:?required}"
+    SOHBAT_S3_ENDPOINT: "${SOHBAT_S3_ENDPOINT:?required}"
+    SOHBAT_S3_ACCESS_KEY: "${SOHBAT_S3_ACCESS_KEY:?required}"
+    SOHBAT_S3_SECRET_KEY: "${SOHBAT_S3_SECRET_KEY:?required}"
+    SOHBAT_WEB_URL: "${SOHBAT_WEB_URL:?required}"
+    SOHBAT_PUBLIC_LINK_OTP: "true"
+    SOHBAT_VAGHT_ENABLED: "${SOHBAT_VAGHT_ENABLED:-false}"
+    SOHBAT_S3_BUCKET: "${SOHBAT_S3_BUCKET:-sohbat}"
+    SOHBAT_S3_REGION: "${SOHBAT_S3_REGION:-ir-thr-1}"
+  depends_on:
+    sohbat-migrate: { condition: service_completed_successfully }
+
+services:
+  sohbat-migrate:
+    networks:
+      resana-production:
+        aliases: [sohbat-migrate]
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    command: ["sohbat_api.migrate", "upgrade", "head"]
+    restart: "no"
+    environment:
+      <<: *api-env
+      SOHBAT_DATABASE_URL: "${SOHBAT_MIGRATION_DATABASE_URL:?required}"
+
+  sohbat-api:
+    networks:
+      resana-production:
+        aliases: [sohbat-api]
+    <<: *api
+    command: ["sohbat_api"]
+    expose: ["8000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz',timeout=4)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  sohbat-relay:
+    networks:
+      resana-production:
+        aliases: [sohbat-relay]
+    <<: *api
+    command: ["sohbat_api.events.relay"]
+
+  sohbat-consumer:
+    networks:
+      resana-production:
+        aliases: [sohbat-consumer]
+    <<: *api
+    command: ["sohbat_api.events.consumer"]
+
+  sohbat-scheduler:
+    networks:
+      resana-production:
+        aliases: [sohbat-scheduler]
+    <<: *api
+    command: ["sohbat_api.jobs.scheduler"]
+
+  sohbat-conductor:
+    networks:
+      resana-production:
+        aliases: [sohbat-conductor]
+    restart: unless-stopped
+    env_file:
+      - path: "${SOHBAT_EXTRA_ENV_FILE:-./.env.production.local}"
+        required: false
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: conductor } }
+    command: ["sohbat_conductor"]
+    depends_on:
+      sohbat-api: { condition: service_healthy }
+    environment:
+      SOHBAT_CONDUCTOR_ENV: "prod"
+      SOHBAT_CONDUCTOR_API_URL: "http://sohbat-api:8000"
+      SOHBAT_CONDUCTOR_REDIS_URL: "${SOHBAT_REDIS_URL:?required}"
+      SOHBAT_CONDUCTOR_TOKEN_URL: "${CORE_INTERNAL_URL:?required}/oauth/token"
+      SOHBAT_CONDUCTOR_PLATFORM_API_URL: "${CORE_INTERNAL_URL:?required}/platform/v1"
+      SOHBAT_CONDUCTOR_PLATFORM_TOKEN_URL: "${CORE_INTERNAL_URL:?required}/oauth/token"
+      SOHBAT_CONDUCTOR_PLATFORM_CLIENT_ID: "sohbat-api"
+      SOHBAT_CONDUCTOR_PLATFORM_CLIENT_SECRET: "${SOHBAT_PLATFORM_CLIENT_SECRET:?required}"
+
+  sohbat-evaluator:
+    networks:
+      resana-production:
+        aliases: [sohbat-evaluator]
+    <<: *api
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: evaluator } }
+    command: ["sohbat_evaluator"]
+    depends_on:
+      sohbat-api: { condition: service_healthy }
+
+  sohbat-web:
+    networks:
+      resana-production:
+        aliases: [sohbat-web]
+    build: { context: ., dockerfile: deploy/docker/next.Dockerfile, args: { APP: web } }
+    restart: unless-stopped
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+    depends_on:
+      sohbat-api: { condition: service_healthy }
+    environment:
+      API_INTERNAL_URL: "http://sohbat-api:8000"
+      APP_URL: "${SOHBAT_WEB_URL:?required}"
+      ROOM_URL: "${SOHBAT_ROOM_URL:?required}"
+      RESANA_RENEWAL_REDIS_URL: "${RESANA_RENEWAL_REDIS_URL:-}"
+      RESANA_RENEWAL_SECRET: "${SOHBAT_RENEWAL_SECRET:-}"
+      OIDC_ISSUER: "${CORE_INTERNAL_URL:?required}"
+      OIDC_PUBLIC_ISSUER: "${CORE_PUBLIC_URL:?required}"
+      OIDC_CLIENT_ID: "sohbat-web"
+      SESSION_SECRET: "${SOHBAT_WEB_SESSION_SECRET:?required}"
+      RESANA_COPILOT_URL: "${CORE_PUBLIC_URL:?required}/copilot"
+
+  sohbat-room:
+    networks:
+      resana-production:
+        aliases: [sohbat-room]
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args:
+        APP: room
+        NEXT_PUBLIC_APP_URL: "${SOHBAT_WEB_URL:?required}"
+    restart: unless-stopped
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+    depends_on:
+      sohbat-api: { condition: service_healthy }
+    environment:
+      API_INTERNAL_URL: "http://sohbat-api:8000"
+      APP_URL: "${SOHBAT_ROOM_URL:?required}"
+      WEB_URL: "${SOHBAT_WEB_URL:?required}"
+
+networks:
+  # Coolify reads the network name before environment expansion. Override with a second YAML file.
+  resana-production:
+    name: resana-production
+    external: true

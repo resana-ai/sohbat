@@ -1,0 +1,159 @@
+# The whole product on one machine: infrastructure, the API and its workers, the interviewer, the
+# evaluator and both web apps. Sign-in and the Platform API come from a Resana Core v2 you already
+# run (CORE_URL, default the host's :8080); `SOHBAT_PLATFORM_MODE=fake` runs with the in-process
+# stand-in instead, for a quick look without Core. `make dev` = `docker compose up --build --watch`.
+name: sohbat
+
+x-product: &product
+  build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api, MIRROR: "${MIRROR:-docker.io}" } }
+  environment: &env
+    SOHBAT_ENV: dev
+    SOHBAT_DATABASE_URL: postgresql+asyncpg://sohbat:sohbat@postgres:5432/sohbat
+    SOHBAT_REDIS_URL: redis://valkey:6379/0
+    SOHBAT_KAFKA_BOOTSTRAP: redpanda:9092
+    SOHBAT_OIDC_ISSUER: ${CORE_URL:-http://core.localhost:8080}
+    SOHBAT_OIDC_JWKS_URL: ${CORE_INTERNAL_URL:-http://host.docker.internal:8080}/.well-known/jwks.json
+    SOHBAT_PLATFORM_MODE: ${SOHBAT_PLATFORM_MODE:-http}
+    SOHBAT_PLATFORM_API_URL: ${CORE_INTERNAL_URL:-http://host.docker.internal:8080}/platform/v1
+    SOHBAT_PLATFORM_TOKEN_URL: ${CORE_INTERNAL_URL:-http://host.docker.internal:8080}/oauth/token
+    SOHBAT_PLATFORM_CLIENT_ID: sohbat-api
+    SOHBAT_PLATFORM_CLIENT_SECRET: ${SOHBAT_PLATFORM_CLIENT_SECRET:-sohbat-api-dev-secret}
+    SOHBAT_SECRET_KEY: ${SOHBAT_SECRET_KEY:-dev-only-secret-key-change-me-0123456789}
+    SOHBAT_PUBLIC_URL: http://localhost:3800
+    SOHBAT_WEB_URL: http://localhost:3800
+    SOHBAT_ROOM_URL: http://localhost:3810
+    SOHBAT_CORS_ORIGINS: '["http://localhost:3800","http://localhost:3810"]'
+    SOHBAT_S3_ENDPOINT: http://minio:9000
+    SOHBAT_S3_ACCESS_KEY: sohbat
+    SOHBAT_S3_SECRET_KEY: sohbat-dev-secret
+    SOHBAT_S3_SERVER_SIDE_ENCRYPTION: ""
+    SOHBAT_LIVEKIT_URL: ${SOHBAT_LIVEKIT_URL:-}
+    SOHBAT_LIVEKIT_PUBLIC_URL: ws://localhost:7880
+    SOHBAT_LIVEKIT_API_KEY: devkey
+    SOHBAT_LIVEKIT_API_SECRET: devsecret-devsecret-devsecret-0000
+    SOHBAT_MCP_ALLOWED_HOSTS: '["localhost","localhost:8800","api:8000","sohbat-api:8000","host.docker.internal:8800"]'
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: ${MIRROR:-docker.io}/library/postgres:18-alpine
+    environment: { POSTGRES_PASSWORD: postgres }
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/compose/postgres-init.sql:/docker-entrypoint-initdb.d/10-sohbat.sql:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 3s, retries: 20 }
+  valkey:
+    image: ${MIRROR:-docker.io}/valkey/valkey:9-alpine
+    healthcheck: { test: ["CMD", "valkey-cli", "ping"], interval: 3s, retries: 20 }
+  redpanda:
+    image: ${MIRROR:-docker.io}/redpandadata/redpanda:v26.2.2
+    command:
+      [
+        redpanda,
+        start,
+        --smp=1,
+        --memory=512M,
+        --overprovisioned,
+        --node-id=0,
+        "--kafka-addr=PLAINTEXT://0.0.0.0:9092",
+        "--advertise-kafka-addr=PLAINTEXT://redpanda:9092",
+      ]
+    healthcheck: { test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"], interval: 5s, retries: 30 }
+  minio:
+    image: ${MIRROR:-docker.io}/minio/minio:latest
+    command: server /data --console-address :9001
+    environment: { MINIO_ROOT_USER: sohbat, MINIO_ROOT_PASSWORD: sohbat-dev-secret }
+    volumes: [miniodata:/data]
+  # The media server of voice interviews (optional: without it the room runs in text mode).
+  livekit:
+    profiles: [media]
+    image: ${MIRROR:-docker.io}/livekit/livekit-server:latest
+    command: ["--dev", "--bind", "0.0.0.0"]
+    environment: { LIVEKIT_KEYS: "devkey: devsecret-devsecret-devsecret-0000" }
+    ports: ["7880:7880", "7881:7881", "50000-50100:50000-50100/udp"]
+
+  migrate:
+    <<: *product
+    command: ["sohbat_api.migrate", "upgrade", "head"]
+    depends_on: { postgres: { condition: service_healthy } }
+  api:
+    <<: *product
+    ports: ["8800:8000"]
+    command: ["sohbat_api"]
+    healthcheck:
+      {
+        test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/readyz')"],
+        interval: 5s,
+        retries: 30,
+      }
+  relay:
+    <<: *product
+    command: ["sohbat_api.events.relay"]
+  consumer:
+    <<: *product
+    command: ["sohbat_api.events.consumer"]
+  scheduler:
+    <<: *product
+    command: ["sohbat_api.jobs.scheduler"]
+  conductor:
+    <<: *product
+    build:
+      {
+        context: .,
+        dockerfile: deploy/docker/python.Dockerfile,
+        args: { APP: conductor, MIRROR: "${MIRROR:-docker.io}" },
+      }
+    command: ["sohbat_conductor"]
+    environment:
+      <<: *env
+      SOHBAT_CONDUCTOR_API_URL: http://api:8000
+      SOHBAT_CONDUCTOR_REDIS_URL: redis://valkey:6379/0
+      SOHBAT_CONDUCTOR_PLATFORM_API_URL: ${CORE_INTERNAL_URL:-http://host.docker.internal:8080}/platform/v1
+      SOHBAT_CONDUCTOR_PLATFORM_TOKEN_URL: ${CORE_INTERNAL_URL:-http://host.docker.internal:8080}/oauth/token
+      SOHBAT_CONDUCTOR_PLATFORM_CLIENT_ID: sohbat-api
+      SOHBAT_CONDUCTOR_PLATFORM_CLIENT_SECRET: ${SOHBAT_PLATFORM_CLIENT_SECRET:-sohbat-api-dev-secret}
+  evaluator:
+    <<: *product
+    build:
+      {
+        context: .,
+        dockerfile: deploy/docker/python.Dockerfile,
+        args: { APP: evaluator, MIRROR: "${MIRROR:-docker.io}" },
+      }
+    command: ["sohbat_evaluator"]
+
+  web:
+    build: { context: ., dockerfile: deploy/docker/next.Dockerfile, args: { APP: web, MIRROR: "${MIRROR:-docker.io}" } }
+    ports: ["3800:3000"]
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      ENVIRONMENT: development
+      APP_URL: http://localhost:3800
+      ROOM_URL: http://localhost:3810
+      OIDC_ISSUER: ${CORE_INTERNAL_URL:-http://host.docker.internal:8080}
+      OIDC_PUBLIC_ISSUER: ${CORE_URL:-http://core.localhost:8080}
+      OIDC_CLIENT_ID: sohbat-web
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-session-secret-for-sohbat-web-0123456789}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: { api: { condition: service_healthy } }
+  room:
+    build:
+      { context: ., dockerfile: deploy/docker/next.Dockerfile, args: { APP: room, MIRROR: "${MIRROR:-docker.io}" } }
+    ports: ["3810:3000"]
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      ENVIRONMENT: development
+      APP_URL: http://localhost:3810
+    depends_on: { api: { condition: service_healthy } }
+
+  seed:
+    <<: *product
+    profiles: [seed]
+    command: ["sohbat_api.seed"]
+    depends_on: { api: { condition: service_healthy } }
+
+volumes:
+  pgdata:
+  miniodata:

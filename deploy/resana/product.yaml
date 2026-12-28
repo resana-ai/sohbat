@@ -1,0 +1,303 @@
+# Sohbat in the Resana registry: Core loads this file (CORE_PRODUCT_MANIFESTS) and derives the
+# OIDC clients, scopes, event routing, MCP gateway entry, tool classes, plans and quotas from it.
+# This repository is authoritative; Core's copy is a link or a byte-for-byte sync of this file.
+# ${VAR:-default} is filled from Core's environment (spec: docs/spec.fa.md, section 9).
+id: sohbat
+name: { en: Sohbat, fa: صحبت }
+summary:
+  en: AI interviews from practice to hiring — practice with feedback, structured first interviews with evidence-based reports, and a human interview assistant.
+  fa: مصاحبه با هوش مصنوعی، از تمرین تا استخدام — تمرین با بازخورد، مصاحبه‌ی اولیه‌ی ساختاریافته با گزارش مبتنی بر شواهد و دستیار مصاحبه‌ی انسانی.
+public_url: ${SOHBAT_WEB_URL:-http://localhost:3800}
+api_url: ${SOHBAT_API_URL:-http://sohbat-api:8000}
+mcp:
+  url: ${SOHBAT_API_URL:-http://sohbat-api:8000}/mcp/
+  audience: sohbat
+oidc_clients:
+  # The web app (practice, kits, rounds, reports): a server-side BFF with PKCE. People sign in
+  # with Resana and the token goes to Sohbat's API only.
+  - client_id: sohbat-web
+    name: Sohbat web
+    type: public
+    first_party: true
+    redirect_uris:
+      - ${SOHBAT_WEB_URL:-http://localhost:3800}/api/auth/callback
+    post_logout_redirect_uris: ["${SOHBAT_WEB_URL:-http://localhost:3800}"]
+    scopes:
+      [
+        openid,
+        profile,
+        email,
+        offline_access,
+        "sohbat.*",
+        core.me:read,
+        core.ai:use,
+        core.agents:write,
+        core.approvals:write,
+      ]
+  # The product's services (API, conductor, evaluator, jobs). The core scopes cover every
+  # Platform API route they call and nothing more (tests/unit/test_core_scopes.py checks both
+  # against Core's route table).
+  - client_id: sohbat-api
+    name: Sohbat services
+    type: confidential
+    grant_types: [client_credentials]
+    scopes:
+      [
+        platform,
+        "sohbat.*",
+        tavan.sandbox:write,
+        core.orgs:read,
+        core.people:read,
+        core.products:read,
+        core.authz:read,
+        core.otp:write,
+        core.notifications:write,
+        core.messages:write,
+        core.files:write,
+        core.documents:use,
+        core.grants:write,
+        core.dsr:write,
+        core.billing:write,
+        core.approvals:write,
+        core.ai:write,
+        core.ai:use,
+        core.audit:write,
+      ]
+roles: [owner, admin, recruiter, hiring_manager, interviewer, viewer]
+scopes:
+  - name: sohbat.practice:write
+    agent: true
+    description:
+      en: "Practise interviews, plans and progress"
+      fa: "تمرین مصاحبه، برنامه و پیشرفت"
+  - name: sohbat.kits:read
+    agent: true
+    description:
+      en: "See interview kits and the question bank"
+      fa: "دیدن Kitهای مصاحبه و بانک سؤال"
+  - name: sohbat.kits:write
+    agent: true
+    description:
+      en: "Create and edit interview kits"
+      fa: "ساخت و ویرایش Kitهای مصاحبه"
+  - name: sohbat.interviews:read
+    agent: true
+    description:
+      en: "See interview rounds"
+      fa: "دیدن دورهای مصاحبه"
+  - name: sohbat.interviews:write
+    agent: true
+    description:
+      en: "Create interview rounds and invite candidates"
+      fa: "ساخت دور مصاحبه و دعوت کاندیدها"
+  - name: sohbat.reports:read
+    agent: true
+    description:
+      en: "See interview reports and transcripts"
+      fa: "دیدن گزارش و رونوشت مصاحبه‌ها"
+  - name: sohbat.reviews:write
+    description:
+      en: "Review reports, record decisions, correct transcripts"
+      fa: "بازبینی گزارش، ثبت تصمیم و اصلاح رونوشت"
+  - name: sohbat.live:write
+    description:
+      en: "Run live interviews with the assistant and submit scorecards"
+      fa: "برگزاری جلسه‌ی زنده با دستیار و ثبت scorecard"
+  - name: sohbat.bookings:write
+    accepts_from: [vaght]
+    description:
+      en: "Schedule and cancel Vaght interview rooms"
+      fa: "زمان‌بندی و لغو اتاق مصاحبه از وقت"
+  - name: sohbat.org:admin
+    description:
+      en: "Organisation settings, usage and fairness monitoring"
+      fa: "تنظیمات سازمان، مصرف و پایش انصاف"
+  - name: sohbat.ops
+    staff_only: true
+    description:
+      en: "Resana support operations (staff only)"
+      fa: "عملیات پشتیبانی رسانا (فقط کارکنان)"
+events:
+  publishes:
+    - sohbat.practice.completed
+    - sohbat.session.completed
+    - sohbat.report.ready
+    - sohbat.invitation.status_changed
+  consumes:
+    - core.dsr.requested
+    - core.consent.revoked
+    - core.user.deleted
+    - core.member.removed
+    - core.org.closed
+    - core.product.uninstalled
+    - core.entitlement.changed
+    - core.message.failed
+    - vaght.booking.created
+    - vaght.booking.rescheduled
+    - vaght.booking.cancelled
+  public_data: []
+# MCP tools at mcp.url, published by the gateway as sohbat.<tool>. An outward tool never acts on
+# its own: Core's policy holds it for a person's approval, and Sohbat acts on the approved call.
+tools:
+  list_interviews: read
+  search_records: read
+  list_interview_sessions: read
+  get_interview_report: read
+  start_practice: write
+  create_interview_kit: write
+  invite_to_ai_interview: outward
+  list_practice_templates: read
+  list_practice_sessions: read
+  get_practice_session: read
+  get_practice_feedback: read
+  retry_practice_question: write
+  rate_practice_feedback: write
+  keep_practice_audio: write
+  delete_practice_session: critical
+  list_practice_plans: read
+  get_practice_plan: read
+  create_practice_plan: write
+  update_practice_plan: write
+  delete_practice_plan: critical
+  get_practice_progress: read
+  list_my_interviews: read
+  get_my_interview: read
+  ask_for_human_review: outward
+  delete_my_interview: critical
+  get_my_settings: read
+  update_my_settings: write
+  export_my_data: critical
+  list_kits: read
+  get_kit: read
+  list_kit_templates: read
+  list_kit_versions: read
+  search_kit_versions: read
+  get_kit_version: read
+  update_kit: write
+  draft_kit_questions: write
+  check_kit: read
+  publish_kit: outward
+  reopen_kit: write
+  preview_kit: write
+  duplicate_kit: write
+  archive_kit: write
+  list_question_bank: read
+  add_bank_question: write
+  update_bank_question: write
+  delete_bank_question: critical
+  get_interview: read
+  create_interview: write
+  update_interview: outward
+  close_interview: outward
+  invite_candidates_from_list: outward
+  list_invitations: read
+  get_invitation: read
+  remind_candidate: outward
+  extend_invitation: outward
+  revoke_invitation: outward
+  renew_public_link: outward
+  list_alternative_requests: read
+  resolve_alternative_request: outward
+  get_interview_transcript: read
+  list_interview_reviews: read
+  review_interview: critical
+  correct_transcript: critical
+  list_review_requests: read
+  compare_candidates: read
+  export_interview_results: critical
+  list_live_interviews: read
+  get_live_interview: read
+  schedule_live_interview: write
+  update_live_interview: write
+  cancel_live_interview: outward
+  send_consent_link: outward
+  start_live_interview: critical
+  stop_live_interview: critical
+  get_live_coverage: read
+  get_live_transcript: read
+  get_scorecard: read
+  submit_scorecard: critical
+  get_company_settings: read
+  update_company_settings: critical
+  get_interview_usage: read
+  get_fairness_report: read
+agents: []
+unlimited_limit: -1
+limits:
+  ai_interviews: { en: Completed AI interviews per month, fa: مصاحبه‌ی AI کامل‌شده در ماه, kind: count }
+  interview_seats: { en: Interview assistant seats, fa: صندلی دستیار مصاحبه, kind: count }
+  active_kits: { en: Active kits, fa: Kit فعال, kind: count }
+  invite_rows: { en: Rows per bulk invitation, fa: ردیف در هر دعوت گروهی, kind: count }
+  practice_sessions: { en: Practice sessions per month, fa: تمرین در ماه, kind: count }
+  api: { en: API and MCP access, fa: دسترسی API و MCP, kind: flag }
+plans:
+  - id: sohbat-payg
+    name_en: Pay per interview
+    name_fa: پرداخت به ازای مصرف
+    description_en: The first 10 AI interviews are free, then per completed interview. 3 Kits, 100 rows per bulk invitation.
+    description_fa: ۱۰ مصاحبه‌ی اول رایگان، سپس به ازای هر مصاحبه‌ی کامل‌شده. ۳ Kit و ۱۰۰ ردیف در هر دعوت گروهی.
+    price_month_irr: 0
+    default: true
+    limits:
+      { ai_interviews: 10, interview_seats: 0, active_kits: 3, invite_rows: 100, practice_sessions: 3, api: 0 }
+  - id: sohbat-team
+    name_en: Team
+    name_fa: تیمی
+    description_en: 100 AI interviews a month, 5 assistant seats, 25 Kits, 500 rows per bulk invitation, API and MCP.
+    description_fa: ۱۰۰ مصاحبه‌ی AI در ماه، ۵ صندلی دستیار، ۲۵ Kit، ۵۰۰ ردیف در هر دعوت گروهی، API و MCP.
+    price_month_irr: 89000000
+    limits:
+      { ai_interviews: 100, interview_seats: 5, active_kits: 25, invite_rows: 500, practice_sessions: 3, api: 1 }
+  - id: sohbat-plus
+    name_en: Sohbat Plus
+    name_fa: صحبت پلاس
+    description_en: For job seekers - up to 60 practice sessions a month, practice plans and ad-specific practice.
+    description_fa: برای کارجوها - تا ۶۰ تمرین در ماه، برنامه‌ی تمرین و تمرین مخصوص آگهی.
+    price_month_irr: 14900000
+    limits:
+      { ai_interviews: 0, interview_seats: 0, active_kits: 0, invite_rows: 0, practice_sessions: 60, api: 0 }
+  - id: sohbat-enterprise
+    name_en: Enterprise
+    name_fa: سازمانی
+    description_en: Contract pricing, 2000 rows per bulk invitation, SLA and dedicated support.
+    description_fa: قیمت قراردادی، ۲۰۰۰ ردیف در هر دعوت گروهی، SLA و پشتیبانی اختصاصی.
+    price_month_irr: 0
+    public: false
+    limits:
+      { ai_interviews: null, interview_seats: null, active_kits: null, invite_rows: 2000, practice_sessions: 60, api: 1 }
+# In-app notices and messages (POST /notifications with template sohbat.<name>); each reads the
+# call's data (title, message, link): never a transcript, a score or a contact detail.
+notifications:
+  plan_reminder:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: "{{ link }}"
+  plan_continue:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: "{{ link }}"
+  plan_followup:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: "{{ link }}"
+  feedback_ready:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: "{{ link }}"
+  report_ready:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: "{{ link }}"
+  review_reminder:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: "{{ link }}"
+  scorecard_ready:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: "{{ link }}"
+  alternative_requested:
+    title: { fa: "{{ title }}", en: "{{ title }}" }
+    body: { fa: "{{ message }}", en: "{{ message }}" }
+    link: ${SOHBAT_WEB_URL:-http://localhost:3800}/org/requests
+dsr: true

@@ -73,6 +73,14 @@ Workspace search exposes interview round and kit metadata to eligible recruiters
 
 ![Check which candidates accepted an invitation to a web development interview.](docs/images/detail.png)
 
+### Ask candidates comparable questions
+
+Pick one competency, then add a question that asks for a specific example. Write down what would count as evidence before you invite anyone. Use the same starting questions for each person in the round.
+
+**[Draft interview questions by competency and keep the wording in the question bank.](docs/guide/en/features.md)**
+
+![Draft interview questions by competency and keep the wording in the question bank.](docs/images/page.png)
+
 ## AI agents and human review
 
 <p>
@@ -113,6 +121,10 @@ sequenceDiagram
 
 > [!CAUTION]
 > An interview transcript can contain private details. Keep evidence inside the authorized round and share only the parts needed for the scorecard.
+
+**[Prepare one invitation or review a CSV list for the whole round.](docs/guide/en/features.md)**
+
+![Prepare one invitation or review a CSV list for the whole round.](docs/images/context.png)
 
 ## System design
 
@@ -261,6 +273,8 @@ The sample chart renders **64 Kubernetes objects** without test hooks. Open the 
 <a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
 <a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
 </p>
+
+[Download the release package](https://github.com/resana-ai/sohbat/releases) · [Browse GitHub Packages](https://github.com/orgs/resana-ai/packages)
 
 Before rolling out Sohbat, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 

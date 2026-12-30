@@ -69,6 +69,7 @@ it with the routes of the API: a new action without a tool or a reason fails.
 | `POST /interviews/{interview_id}/public-link/rotate` | `renew_public_link` | outward | `/org/interviews/{interview_id}` |
 | `GET /alternative-requests` | `list_alternative_requests` | read | `/org/requests` |
 | `POST /alternative-requests/{request_id}/resolve` | `resolve_alternative_request` | outward | `/org/requests` |
+| `GET /public/room-preparation` | none: only the candidate's browser can measure its connection to the room and microphone level | | |
 | `GET /room/{token}` | none: the interview room: the candidate answers, agrees and leaves themselves, never an assistant | | |
 | `POST /room/{token}/claim` | none: the interview room: the candidate answers, agrees and leaves themselves, never an assistant | | |
 | `POST /room/{token}/network-check` | none: the interview room: the candidate answers, agrees and leaves themselves, never an assistant | | |

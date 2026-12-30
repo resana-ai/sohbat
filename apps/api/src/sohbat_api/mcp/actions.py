@@ -135,6 +135,9 @@ _STAFF = "Resana staff only: a person does it"
 _BYTES = "raw file bytes from the browser"
 NO_TOOL = {
     "GET /me": "the page's own start-up call; core.whoami says who the person is",
+    "GET /public/room-preparation": (
+        "only the candidate's browser can measure its connection to the room and microphone level"
+    ),
     "GET /room/{token}": _ROOM,
     "POST /room/{token}/claim": _ROOM,
     "POST /room/{token}/network-check": _ROOM,

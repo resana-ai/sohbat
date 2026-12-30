@@ -1,0 +1,43 @@
+.wave {
+  width: clamp(8rem, 25vw, 11rem);
+  flex: none;
+  align-self: center;
+  color: var(--fg);
+}
+.wave > g {
+  pointer-events: bounding-box;
+}
+.lift,
+.pulse {
+  pointer-events: none;
+}
+@keyframes sample {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-8px);
+  }
+  45% {
+    transform: translateY(1px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .wave > g:hover .lift {
+    transform: translateY(-9px);
+  }
+  .wave[data-waiting] .pulse {
+    animation: sample 1.6s ease-in-out infinite;
+  }
+}
+:global([data-motion="reduced"]) .wave .pulse,
+:global([data-motion="reduced"]) .wave .lift {
+  animation: none;
+  transition: none;
+  transform: none;
+}

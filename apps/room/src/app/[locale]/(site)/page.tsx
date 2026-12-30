@@ -4,6 +4,7 @@ import { Card, CardContent } from "@resana/ui/card";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Preparation } from "@/components/preparation";
 import { panelUrl } from "@/lib/panel-url";
 
 async function PanelLink({ locale }: { locale: string }) {
@@ -25,11 +26,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   setRequestLocale(locale);
   const t = await getTranslations("home");
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6 pt-6">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 pt-6">
       <div>
         <h1 className="text-2xl font-bold">{t("title")}</h1>
         <p className="mt-2 text-muted">{t("body")}</p>
       </div>
+      <Preparation />
       <Card>
         <CardContent className="flex flex-col gap-3 p-5">
           <h2 className="text-base font-bold">{t("practiceTitle")}</h2>

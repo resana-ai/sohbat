@@ -30,6 +30,24 @@
     "poweredBy": "Sohbat · Resana",
     "privacy": "Privacy"
   },
+  "preparation": {
+    "title": "Try your setup before the interview",
+    "intro": "Use the same device and network you plan to interview from. These checks are optional. They never open an invitation or start the clock.",
+    "test": "Check connection",
+    "retry": "Check again",
+    "checking": "Checking…",
+    "stop": "Stop listening",
+    "method": "We time three requests to Sohbat. Your connection measurements stay in this tab.",
+    "steady": "Sohbat responded promptly. Your invitation will show the available interview modes.",
+    "slow": "Your connection may interrupt audio. Try a quieter network or choose text when you join.",
+    "unreachable": "We couldn’t reach the interview service reliably. Reconnect and try again before opening your link.",
+    "median": "Median round trip over three requests · {ms} ms",
+    "audio": "Listen for three seconds on this device. No recording is saved or uploaded. Your camera stays off.",
+    "level": "Microphone input level",
+    "say": "Say a few words and watch the meter.",
+    "text": "You can always type your answers without a microphone.",
+    "limits": "A typed answer can contain up to {chars} characters. If your invitation offers recorded replies, each upload can be up to {size} MiB."
+  },
   "home": {
     "title": "Open your interview link",
     "body": "Each interview has its own link, in the invitation e-mail or message. If you do not have it, ask the person who invited you to send it again.",

@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="99" height="28" viewBox="0 0 99 28">
-<title id="label">API · 121</title>
+<title id="label">API · 122</title>
 <rect width="99" height="28" rx="6" fill="#155fba"/>
 <path d="M5 4 1 9l4 5M13 4l4 5-4 5M11 2 7 16" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 <g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
 <text x="41.0" y="18.5" font-weight="600">API</text>
 <path fill="#101821" d="M58 0h35q6 0 6 6v16q0 6-6 6h-35z"/>
-<text x="78.5" y="18.5" font-weight="bold">121</text>
+<text x="78.5" y="18.5" font-weight="bold">122</text>
 </g>
 </svg>

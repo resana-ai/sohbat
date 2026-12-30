@@ -222,6 +222,7 @@
 | `POST` | `/v1/practice/sessions/{session_id}/retry` | Retry |
 | `GET` | `/v1/practice/templates` | List Templates |
 | `GET` | `/v1/practice/templates/{template_id}` | Get Template |
+| `GET` | `/v1/public/room-preparation` | Prepare For Interview |
 | `GET` | `/v1/question-bank` | List Bank |
 | `POST` | `/v1/question-bank` | Create Bank |
 | `DELETE` | `/v1/question-bank/{item_id}` | Delete Bank |

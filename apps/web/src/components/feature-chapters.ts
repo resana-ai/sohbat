@@ -55,4 +55,9 @@ export const chapters = [
     en: "Read aggregate progression rates",
     fa: "بررسی نرخ عبور از مرحله",
   },
+  {
+    id: "room-preparation",
+    en: "Check your connection and microphone before joining",
+    fa: "بررسی اینترنت و میکروفون پیش از مصاحبه",
+  },
 ] as const;

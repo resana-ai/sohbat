@@ -19,6 +19,7 @@ Prepare a support interview with a published kit and a text round. Inspect instr
 | [Take notes in a live interview](features.md#topic-live-consent) | An interviewer with a kit opens Live interviews and selects a scheduled session. |
 | [Review evidence and correct a transcript](features.md#topic-report-review) | Authorized reviewers open the candidate report in an interview round. |
 | [Read aggregate progression rates](features.md#topic-fairness-review) | An authorized employer opens Fairness and selects an interview round with recorded decisions. |
+| [Check your connection and microphone before joining](features.md#topic-room-preparation) | On the device you will use for the interview, open the Sohbat room home page. Leave the private invitation in your inbox for now. You can run either check without signing in. |
 
 ![Sohbat](../../images/workspace.png)
 
@@ -418,5 +419,42 @@ At least 20 people with decisions are needed. Small groups can be suppressed for
 - [`sohbat.get_fairness_report`](../../../apps/web/public/reference/index.html?lang=en&product=sohbat&section=tools&item=read+sohbat.get_fairness_report)
 
 [Interactive chapter](../../explore.html?lang=en#guide/fairness-review) · [All features](features.md)
+
+<a id="topic-room-preparation"></a>
+
+## Check your connection and microphone before joining
+
+<p align="center"><img src="../figures/guide-room-preparation.svg" alt="Check your connection and microphone before joining" width="496"></p>
+
+On the device you will use for the interview, open the Sohbat room home page. Leave the private invitation in your inbox for now. You can run either check without signing in.
+
+### Steps
+
+1. Choose Check connection and wait for the three requests to finish.
+2. If the result is slow, switch networks and choose Check again.
+3. For audio, choose Test the microphone and speak for three seconds.
+4. Watch the meter or choose Stop listening at any time.
+
+![Check your connection and microphone before joining](../../images/preparation.png)
+
+### Worked example
+
+At home, Leila measures 140, 720 and 185 ms. The page shows 185 ms, the middle value once the three times are sorted. She tries again from the room where she plans to speak.
+
+One slow request can disappear in the median. If the result varies between attempts, try a different connection or plan to answer in text. The reading only describes the connection at the time of the check.
+
+### Check the result
+
+Look for the round-trip time and a moving meter. If the meter stays flat, check the input device and mute switch. You can still type if you decline microphone access. When you are ready, open the invitation to see which other reply modes are available.
+
+> **Field note**
+>
+> The microphone check uses a local level meter. The camera stays off and no audio file is saved or uploaded. Neither check starts the interview timer.
+
+### Related API operations and tools
+
+- [`GET /v1/public/room-preparation`](../../../apps/web/public/reference/index.html?lang=en&product=sohbat&section=api&item=get+%2Fv1%2Fpublic%2Froom-preparation)
+
+[Interactive chapter](../../explore.html?lang=en#guide/room-preparation) · [All features](features.md)
 
 [Introduction](index.md) · **Features** · [AI agents](agents.md) · [Interfaces](interfaces.md) · [Deployment](deployment.md)

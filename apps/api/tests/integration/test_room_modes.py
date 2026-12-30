@@ -23,6 +23,35 @@ async def opened(client, anonymous, platform, **round_kwargs) -> tuple[Candidate
     return candidate, round_
 
 
+async def test_room_preparation_needs_no_invite_and_never_starts_a_session(
+    app, anonymous: AsyncClient
+) -> None:
+    async def counts() -> tuple[int, int, int]:
+        async with system_session(app.state.sessionmaker) as db:
+            return (
+                int(await db.scalar(select(func.count()).select_from(Session)) or 0),
+                int(await db.scalar(select(func.count()).select_from(Invitation)) or 0),
+                int(await db.scalar(select(func.count()).select_from(Recording)) or 0),
+            )
+
+    before = await counts()
+    for language in ("fa", "en"):
+        result = await anonymous.get(
+            "/v1/public/room-preparation", headers={"Accept-Language": language}
+        )
+        assert result.status_code == 200
+        assert "set-cookie" not in result.headers
+        assert "no-store" in result.headers["cache-control"]
+        assert result.json() == {
+            "text_always_available": True,
+            "max_answer_characters": 6000,
+            "max_recording_bytes": 40 * 1024 * 1024,
+            "slow_round_trip_ms": 600,
+            "low_downlink_kbps": 128,
+        }
+    assert await counts() == before
+
+
 async def test_the_network_check_suggests_a_mode_and_never_forces_one(
     client: AsyncClient, anonymous: AsyncClient, platform: FakePlatform
 ) -> None:

@@ -8374,6 +8374,98 @@
         }
       }
     },
+    "/v1/public/room-preparation": {
+      "get": {
+        "tags": [
+          "room"
+        ],
+        "summary": "Prepare For Interview",
+        "description": "Check the path to the interview service before opening a personal invitation.\n\nTime fresh requests from the same device you plan to use. Microphone samples and network\nmeasurements stay on that device. No invitation, consent, or interview session is created.\nThese are service limits. The invitation determines which optional modes can be used.",
+        "operationId": "room_preparation",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomPreparation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing scope or relation in the organisation (X-Resana-Org)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input, or an Idempotency-Key reused with a different body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (see Retry-After)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/room/{token}": {
       "get": {
         "tags": [
@@ -19496,6 +19588,44 @@
         },
         "type": "object",
         "title": "ReviewRequestIn"
+      },
+      "RoomPreparation": {
+        "properties": {
+          "text_always_available": {
+            "type": "boolean",
+            "const": true,
+            "title": "Text Always Available",
+            "default": true
+          },
+          "max_answer_characters": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Answer Characters"
+          },
+          "max_recording_bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Recording Bytes"
+          },
+          "slow_round_trip_ms": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Slow Round Trip Ms"
+          },
+          "low_downlink_kbps": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Low Downlink Kbps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_answer_characters",
+          "max_recording_bytes",
+          "slow_round_trip_ms",
+          "low_downlink_kbps"
+        ],
+        "title": "RoomPreparation"
       },
       "RoomReservation": {
         "properties": {

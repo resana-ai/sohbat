@@ -57,6 +57,31 @@ MAX_ANSWER_CHARS = 6000
 MAX_UPLOAD = 40 * 1024 * 1024
 
 
+class RoomPreparation(BaseModel):
+    text_always_available: Literal[True] = True
+    max_answer_characters: int = Field(gt=0)
+    max_recording_bytes: int = Field(gt=0)
+    slow_round_trip_ms: int = Field(gt=0)
+    low_downlink_kbps: int = Field(gt=0)
+
+
+@router.get("/public/room-preparation", operation_id="room_preparation")
+async def prepare_for_interview(response: Response) -> RoomPreparation:
+    """Check the path to the interview service before opening a personal invitation.
+
+    Time fresh requests from the same device you plan to use. Microphone samples and network
+    measurements stay on that device. No invitation, consent, or interview session is created.
+    These are service limits. The invitation determines which optional modes can be used.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    return RoomPreparation(
+        max_answer_characters=MAX_ANSWER_CHARS,
+        max_recording_bytes=MAX_UPLOAD,
+        slow_round_trip_ms=rooms.SLOW_ROUND_TRIP_MS,
+        low_downlink_kbps=rooms.LOW_DOWNLINK_KBPS,
+    )
+
+
 class NetworkIn(BaseModel):
     microphone: bool = True
     downlink_kbps: float | None = None

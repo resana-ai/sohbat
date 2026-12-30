@@ -36,6 +36,8 @@ TEXT_VERSION = "2026-12"
 ACCOMMODATIONS = ("extra_time", "text_mode", "slow_tts", "captions", "breaks", "human_alt")
 # spec §3: the extra time is 1.5x, the text mode and slow TTS change the mode, none changes a score
 PRACTICE_LABEL = "practice"
+LOW_DOWNLINK_KBPS = 128
+SLOW_ROUND_TRIP_MS = 600
 
 
 @dataclass(slots=True)
@@ -221,7 +223,7 @@ def recommend_mode(check: dict[str, Any], allowed: list[str]) -> tuple[str, str]
         profile, mode = "tcp_only_low", "audio_low"
     elif udp_blocked:
         profile, mode = "tcp_only", "voice"
-    elif kbps and (kbps < 128 or rtt > 600):
+    elif kbps and (kbps < LOW_DOWNLINK_KBPS or rtt > SLOW_ROUND_TRIP_MS):
         profile, mode = "low", "audio_low"
     elif kbps == 0 and rtt == 0:
         profile, mode = "unknown", "voice" if browser_speech else "text"

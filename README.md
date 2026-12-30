@@ -1,14 +1,24 @@
-<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Sohbat" width="80" height="80"></p>
+<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Sohbat" width="64" height="64"></p>
 
 <h1 align="center">Sohbat</h1>
 
-<p align="center"><strong>Give every conversation a clear question and a fair review.</strong></p>
+<p align="center"><strong>Ask a better question at the next interview</strong></p>
+
+Sohbat gives interviewers a shared set of questions and criteria for each round. Use AI to prepare an interview kit, check the invitations and compare notes against the same evidence when the panel meets.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="11 feature guides" height="28"></a>
-<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/interfaces.svg" alt="121 API operations" height="28"></a>
-<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/agents.svg" alt="2 guided workflows" height="28"></a>
-<a href="docs/guide/en/deployment.md"><img src="docs/guide/badges/kubernetes.svg" alt="7 Kubernetes workloads" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="11 Guides" height="28"></a>
+<a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="121 API" height="28"></a>
+<a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="2 Workflows" height="28"></a>
+<a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="82 MCP tools" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/kubernetes.svg" alt="7 Workloads" height="28"></a>
+</p>
+
+<p align="center">
+<a href="DEVELOPMENT.md"><img src="docs/guide/badges/python.svg" alt="Python" height="28"></a>
+<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/fastapi.svg" alt="FastAPI" height="28"></a>
+<a href="docs/architecture/system.json"><img src="docs/guide/badges/postgres.svg" alt="PostgreSQL" height="28"></a>
+<a href="docs/guide/en/index.md"><img src="docs/guide/badges/web.svg" alt="Next.js" height="28"></a>
 </p>
 
 <p align="center">
@@ -24,15 +34,23 @@
 </a>
 </p>
 
-AI interviews from practice to hiring — practice with feedback, structured first interviews with evidence-based reports, and a human interview assistant.
+**1** [Create an interview kit](docs/guide/en/features.md#topic-structured-kit) · **2** [Set up an interview round](docs/guide/en/features.md#topic-interview-round) · **3** [Invite applicants](docs/guide/en/features.md#topic-interview-invitations)
 
-[View a static illustration](docs/images/journey.png) · [Open the animated workflow](docs/images/journey.gif)
+### Inside Sohbat
+
+Give every conversation a clear question and a fair review. AI interviews from practice to hiring — practice with feedback, structured first interviews with evidence-based reports, and a human interview assistant.
+
+[![Sohbat home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 ## Start with a real task
 
 ### Run a structured support interview
 
 Prepare a support interview with a published kit and a text round. Inspect instructions and the human alternative before inviting anyone. After the interview, compare the evidence with the published rubric.
+
+![Sohbat workspace in English](docs/images/workspace.png)
+
+### Follow the workflow
 
 <p align="center"><img src="docs/guide/figures/guide-structured-kit.svg" alt="Create an interview kit" width="624"></p>
 
@@ -42,14 +60,25 @@ Prepare a support interview with a published kit and a text round. Inspect instr
 | 2 | [Set up an interview round](docs/guide/en/features.md#topic-interview-round) | Confirm the locked kit version and question order before inviting anyone. |
 | 3 | [Invite applicants](docs/guide/en/features.md#topic-interview-invitations) | Check the invitation list. After rotating a public link, verify the previous one has expired. |
 
-![Sohbat workspace in English](docs/images/workspace.png)
+**[Filter interview rounds and select a published scorecard for a new round.](docs/guide/en/features.md)**
+
+![Filter interview rounds and select a published scorecard for a new round.](docs/images/workflow.png)
 
 > [!TIP]
 > **The scorecard points to evidence from this interview.** A recruiter can find round and kit metadata in workspace search. Open the interview with the proper role to review answers. Verify an assessment against the question and evidence before submitting it.
 
 Workspace search exposes interview round and kit metadata to eligible recruiters. Open the source interview for protected material. Consent to record and access to interview evidence are separate decisions.
 
+**[Check which candidates accepted an invitation to a web development interview.](docs/guide/en/features.md)**
+
+![Check which candidates accepted an invitation to a web development interview.](docs/images/detail.png)
+
 ## AI agents and human review
+
+<p>
+<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/copilot.svg" alt="AI assistant" height="28"></a>
+<a href="docs/guide/en/agents.md#access-and-effects"><img src="docs/guide/badges/permissions.svg" alt="Permissions" height="28"></a>
+</p>
 
 Open Copilot in the relevant account. Try this request against a record you can inspect.
 
@@ -119,6 +148,10 @@ Use the [interface inventory](docs/guide/en/interfaces.md) to identify the opera
 
 ## Install with Docker
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-docker"><img src="docs/guide/badges/docker.svg" alt="Docker Compose" height="28"></a>
+</p>
+
 Run these commands in a checkout of this repository with Docker, Compose v2 and Make available. Check the interview room and recruiter panel separately. Development uses isolated identity unless the platform mode is configured for Core. Use a synthetic rehearsal and verify microphone consent before recording anything.
 
 ```bash
@@ -136,6 +169,10 @@ docker compose logs --tail=60 web room api conductor evaluator
 [Deployment guide](docs/guide/en/deployment.md) · [First workflow](docs/guide/en/features.md) · [Developer setup](DEVELOPMENT.md)
 
 ## Kubernetes and Helm
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/helm.svg" alt="Helm" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/kubernetes.svg" alt="Sohbat Helm chart and 7 workloads" width="624"></p>
 
@@ -174,6 +211,10 @@ Follow one round from room access through the conductor and evaluator. Compare c
 
 ## Ansible release checks
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-ansible"><img src="docs/guide/badges/ansible.svg" alt="Ansible" height="28"></a>
+</p>
+
 Use [the release playbook](deploy/ansible/release.yml) from the product checkout. The initial check leaves the cluster unchanged. Prepare an absolute, private values file for your target environment.
 
 ```bash
@@ -188,6 +229,13 @@ ansible-playbook -i localhost, deploy/ansible/release.yml --check
 [Review values, rollout and recovery](docs/guide/en/deployment.md) before enabling an install. Choose a single owner for a release. Check the existing state before switching tools.
 
 ## OpenTofu, Terraform and GitOps
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-infrastructure"><img src="docs/guide/badges/tofu.svg" alt="OpenTofu" height="28"></a>
+<a href="deploy/cloud/preview/main.tf"><img src="docs/guide/badges/terraform.svg" alt="Terraform" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-vagrant"><img src="docs/guide/badges/vagrant.svg" alt="Vagrant" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-flux"><img src="docs/guide/badges/flux.svg" alt="Flux GitOps" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/infrastructure.svg" alt="OpenTofu, Helm and Terraform" width="624"></p>
 
@@ -209,13 +257,16 @@ The sample chart renders **64 Kubernetes objects** without test hooks. Open the 
 
 ### Verify a release from GitHub and GHCR
 
+<p>
+<a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
+<a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
+</p>
+
 Before rolling out Sohbat, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
 [Follow the release, VM and GitOps instructions](docs/guide/en/deployment.md) · [Explore the interactive guide](docs/explore.html#infrastructure)
 
 ## Explore the guides
-
-[![Sohbat home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 [![Sohbat interactive manual in dark mode](docs/images/manual-dark.png)](docs/explore.html)
 

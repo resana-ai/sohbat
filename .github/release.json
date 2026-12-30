@@ -1,12 +1,6 @@
 {
   "chart": "sohbat",
-  "images": [
-    "api",
-    "conductor",
-    "evaluator",
-    "web",
-    "room"
-  ],
+  "images": ["api", "conductor", "evaluator", "web", "room"],
   "openapi": "contracts/openapi/sohbat.json",
   "use_repository_name": true
 }

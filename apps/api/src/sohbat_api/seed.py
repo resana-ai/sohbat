@@ -97,7 +97,7 @@ def main() -> int:
             },
         )
         link = http.get(f"/v1/interviews/{interview['id']}").json()["public_link"]["url"]
-        print("round", interview["id"], "public link", link)
+        print("round", interview["id"], "public link ready", bool(link))
         for number, (name, phone) in enumerate(
             (
                 ("مهدی رضایی", "09121110001"),
@@ -117,7 +117,7 @@ def main() -> int:
             ).json()
             item = invited["items"][0]
             link_token = str(item["link"]).rsplit("/", 1)[1]
-            print("invited", item["id"], item["link"])
+            print("invited", item["id"])
             if number < 2:  # the third stays unopened, so the list shows every status
                 take(link_token)
     return 0

@@ -110,6 +110,10 @@ jobs:
 
   e2e:
     needs: [api, web]
+    env:
+      CORE_URL: http://localhost:8080
+      DEV_CORE: http://localhost:8080
+      DEV_REDIRECT: http://localhost:3800/api/auth/callback
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -123,8 +127,30 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: resana-ai/resana-core
+          ref: d8b88b9f5123d58f6721c8d505549f3f8a03de0c
+          path: .ci-core
+          persist-credentials: false
+      - name: Start the pinned Core, its mail worker and Mailpit
+        run: |
+          mv .ci-core "$RUNNER_TEMP/sohbat-core"
+          cd "$RUNNER_TEMP/sohbat-core"
+          export CORE_SECRET_KEY="$(openssl rand -hex 32)"
+          docker compose -p sohbat-core up --build --detach --wait core core-worker mailpit
+      - name: Enroll the owner and install Sohbat through Core
+        run: |
+          export DEV_EMAIL="interviewer.$(openssl rand -hex 10)@resana.test"
+          export DEV_PASSWORD="$(openssl rand -hex 24)Aa1!"
+          echo "::add-mask::$DEV_PASSWORD"
+          SEED_ORG="$(uv run --locked --package sohbat-api python scripts/dev_token.py --create-demo)"
+          [[ "$SEED_ORG" =~ ^org_[[:alnum:]_-]+$ ]]
+          printf 'DEV_EMAIL=%s\nDEV_PASSWORD=%s\nSEED_ORG=%s\n' "$DEV_EMAIL" "$DEV_PASSWORD" "$SEED_ORG" >> "$GITHUB_ENV"
       - name: Start the interview services and seed the demo
-        run: docker compose up --build --detach --wait && docker compose run --rm seed
+        run: |
+          docker compose up --build --detach --wait
+          make seed-demo
         env:
           SOHBAT_RATE_LIMITS: "false"
       - run: pnpm --filter sohbat-web exec playwright install --with-deps chromium

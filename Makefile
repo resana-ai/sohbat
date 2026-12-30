@@ -20,11 +20,16 @@ dev: ## run the whole product locally (web :3800, room :3810, API :8800); Core s
 down: ## stop the stack and drop its volumes
 	docker compose down --volumes --remove-orphans
 
+demo_token = uv run --locked --package sohbat-api python scripts/dev_token.py | python3 -c 'import sys,json; print(json.load(sys.stdin)["access_token"])'
+
 seed-demo: ## fictional Persian demo data (kits, a round, a few interviews) into the running stack
-	docker compose run --rm seed
+	@set -eu; \
+	if [ -z "$${SEED_TOKEN:-}" ]; then SEED_TOKEN="$$($(demo_token))"; fi; \
+	export SEED_TOKEN; \
+	docker compose run --rm -e SEED_TOKEN -e SEED_ORG -e SEED_API_URL=http://api:8000 seed
 
 token: ## print an access token of the demo person from the Core in $$DEV_CORE
-	@uv run python scripts/dev_token.py | python3 -c 'import sys,json; print(json.load(sys.stdin)["access_token"])'
+	@$(demo_token)
 
 lint: ## lint and type-check everything
 	uv run ruff check . && uv run ruff format --check . && uv run mypy apps packages scripts
@@ -48,7 +53,8 @@ test-web: ## Vitest of both web apps
 	pnpm -r test
 
 e2e: ## end-to-end and accessibility checks of both web apps against the compose stack with demo data
-	docker compose up --build --detach --wait && docker compose run --rm seed
+	docker compose up --build --detach --wait
+	$(MAKE) seed-demo
 	BASE_URL=http://localhost:3800 pnpm --filter sohbat-web e2e --project=desktop-fa --project=mobile-fa --project=desktop-en
 	BASE_URL=http://localhost:3810 pnpm --filter sohbat-room e2e --project=desktop-fa --project=mobile-fa --project=desktop-en
 

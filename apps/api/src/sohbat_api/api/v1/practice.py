@@ -361,6 +361,7 @@ async def patch_plan(
     from sohbat_api.domain import plan as plans
 
     plan = await _plan(session, plan_id, principal)
+    await session.refresh(plan, with_for_update=True)
     check_if_match(if_match, plan.version)
     svc.validate_plan_schedule(body.reminder_time, body.free_weekdays)
     today = svc.plan_today()

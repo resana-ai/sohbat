@@ -511,21 +511,24 @@ async def recent_scores(
 
 
 async def progress(session: AsyncSession, user_id: str) -> dict[str, Any]:
+    practiced_at = func.coalesce(PracticeFeedback.session_at, PracticeFeedback.created_at)
     rows = (
         await session.execute(
             select(
                 PracticeFeedback.competency_key,
                 PracticeFeedback.competency_name_fa,
                 PracticeFeedback.competency_name_en,
-                PracticeFeedback.session_at,
+                practiced_at,
                 PracticeFeedback.score,
             )
             .where(PracticeFeedback.user_id == user_id, PracticeFeedback.score.is_not(None))
-            .order_by(PracticeFeedback.session_at)
+            .order_by(practiced_at, PracticeFeedback.id)
         )
     ).all()
     names = {r[0]: (r[1], r[2]) for r in rows}
-    data = plans.series([(r[0], (r[3] or now()).date().isoformat(), int(r[4] or 0)) for r in rows])
+    data = plans.series(
+        [(r[0], r[3].astimezone(TEHRAN).date().isoformat(), int(r[4] or 0)) for r in rows]
+    )
     sessions_done = int(
         await session.scalar(
             select(func.count())

@@ -1,12 +1,18 @@
 import "server-only";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ActionResult } from "./action-result";
 import { isProblem } from "./api/client";
 import type { ApiResult } from "./api/server";
 
 export { flag, int, list, rials, text } from "./form";
+
+/** Follow the interface language even when the saved interview has a different language. */
+export async function redirectToPage(path: `/${string}`): Promise<never> {
+  const prefix = (await getLocale()) === "en" ? "/en" : "";
+  redirect(prefix + path);
+}
 
 interface Issue {
   loc?: (string | number)[];

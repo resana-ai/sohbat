@@ -12,6 +12,7 @@ import {
   draftFromAd,
 } from "./org/kits/actions";
 import { blankCompetency, blankQuestion, type KitDoc } from "@/lib/kit";
+import { createInterview } from "./org/interviews/actions";
 import {
   createLive,
   getCoverage,
@@ -29,6 +30,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { translator } from "@/test/intl";
 
 const { refresh, push, toast } = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), toast: vi.fn() }));
+let locale = "en";
 vi.mock("next/cache", () => ({ refresh }));
 vi.mock("next/navigation", () => ({ redirect: push, notFound: vi.fn(), unstable_rethrow: vi.fn() }));
 vi.mock("next/headers", () => ({
@@ -40,7 +42,7 @@ vi.mock("next/headers", () => ({
     ]),
 }));
 vi.mock("next-intl/server", () => ({
-  getLocale: async () => "en",
+  getLocale: async () => locale,
   getTranslations: async (namespace?: string) => translator(namespace, "en"),
 }));
 vi.mock("@/lib/env", () => ({ env: () => ({ API_INTERNAL_URL: "https://sohbat.test" }) }));
@@ -57,6 +59,7 @@ function form(fields: Record<string, string>) {
   return data;
 }
 beforeEach(() => {
+  locale = "en";
   vi.clearAllMocks();
   transport.mockReset();
   vi.stubGlobal("fetch", transport);
@@ -87,7 +90,36 @@ it.each(["template", "ad", "blank"])("creates a %s guide with only the chosen so
     ...(source === "template" ? { template_id: "t1" } : source === "ad" ? { job_text: "Overview" } : {}),
   });
   expect(opts().headers).toMatchObject({ "X-Resana-Org": "org-fixture", "Idempotency-Key": fields._idem });
-  expect(push).toHaveBeenCalledWith("/org/kits/kit1");
+  expect(push).toHaveBeenCalledWith("/en/org/kits/kit1");
+});
+
+it.each(["en", "fa"])("keeps the %s interface even when the interview uses another language", async (ui) => {
+  locale = ui;
+  const prefix = ui === "en" ? "/en" : "";
+  const language = ui === "en" ? "fa" : "en";
+  const draft = form({ ...fields, language, title: "Design" });
+  reply({ id: "kit1" });
+  await createKit(draft);
+  expect(body().language).toBe(language);
+  reply({ id: "copy" });
+  await duplicateKit(draft);
+  reply({ id: "round" });
+  await createInterview(draft);
+  reply({ id: "live" });
+  await createLive(draft);
+  expect(body().language).toBe(language);
+  reply({ id: "job1" });
+  await practice.importJobAd(form({ language, text: "Design" }));
+  reply({});
+  await practice.deleteSession(form({ session_id: "session" }));
+  expect(push.mock.calls).toEqual([
+    [prefix + "/org/kits/kit1"],
+    [prefix + "/org/kits/copy"],
+    [prefix + "/org/interviews/round"],
+    [prefix + "/org/live/live"],
+    [prefix + "/practice/job1"],
+    [prefix + "/practice"],
+  ]);
 });
 
 it("records the exact saved draft and keeps the same receipt during a confirmed publish retry", async () => {
@@ -138,7 +170,7 @@ it("keeps preview, duplication, archive and reopen distinct", async () => {
     await action(input);
     expect(path()).toBe("/v1/kits/kit%3Ademo/" + suffix);
   }
-  expect(push).toHaveBeenCalledExactlyOnceWith("/org/kits/copy");
+  expect(push).toHaveBeenCalledExactlyOnceWith("/en/org/kits/copy");
 });
 
 it.each(["A\nB\nC\nD\nE", "x".repeat(401)])("returns an error instead of truncating bank probes", async (probes) => {
@@ -168,7 +200,7 @@ it("converts a Tehran wall clock once before scheduling", async () => {
   reply({ id: "l1" });
   await createLive(form({ ...fields, kit_version_id: "k1", scheduled_at: "2026-12-30T01:15" }));
   expect(body()).toMatchObject({ scheduled_at: "2026-12-29T21:45:00.000Z", source: "room", language: "fa" });
-  expect(push).toHaveBeenCalledWith("/org/live/l1");
+  expect(push).toHaveBeenCalledWith("/en/org/live/l1");
 });
 
 it.each(["bad", "2026-02-31T09:30", "2026-12-31T24:00"])(
@@ -236,7 +268,7 @@ it("does not combine an imported job and a library template, and retains deliber
   expect(body()).toMatchObject({ template_id: "t" });
   reply({ id: "copy" });
   await practice.importJobAd(form({ text: "Ad" }));
-  expect(push).toHaveBeenCalledWith("/practice/copy");
+  expect(push).toHaveBeenCalledWith("/en/practice/copy");
 });
 
 it("retries one practice question and changes audio retention only on explicit request", async () => {
@@ -253,7 +285,7 @@ it("retries one practice question and changes audio retention only on explicit r
   reply({});
   await practice.deleteSession(input);
   expect(opts().method).toBe("DELETE");
-  expect(push).toHaveBeenCalledWith("/practice");
+  expect(push).toHaveBeenCalledWith("/en/practice");
 });
 
 it("uses one selected plan revision when a person changes a reminder schedule", async () => {

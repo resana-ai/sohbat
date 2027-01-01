@@ -1,8 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { idempotency, int, settle, text } from "@/lib/actions";
+import { idempotency, int, redirectToPage, settle, text } from "@/lib/actions";
 import { api } from "@/lib/api/client";
 
 type Started = { session_id: string; room_url: string; quota: { practice_remaining: number } };
@@ -31,7 +30,7 @@ export async function importJobAd(form: FormData): Promise<ActionResult<{ id: st
     },
     headers: idempotency(form),
   });
-  if (result.response.ok && result.data) redirect(`/practice/${result.data.id}`);
+  if (result.response.ok && result.data) return redirectToPage(`/practice/${result.data.id}`);
   return settle(result);
 }
 
@@ -66,7 +65,7 @@ export async function keepAudio(form: FormData): Promise<ActionResult> {
 export async function deleteSession(form: FormData): Promise<ActionResult> {
   const client = await api();
   const result = await client.DELETE(`/v1/practice/sessions/${text(form, "session_id")}`);
-  if (result.response.ok) redirect("/practice");
+  if (result.response.ok) return redirectToPage("/practice");
   return settle(result);
 }
 

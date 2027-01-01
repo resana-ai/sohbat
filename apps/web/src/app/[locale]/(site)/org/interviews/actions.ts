@@ -1,8 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { flag, idempotency, int, list, settle, text } from "@/lib/actions";
+import { flag, idempotency, int, list, redirectToPage, settle, text } from "@/lib/actions";
 import { api } from "@/lib/api/client";
 import type { InviteReceipt } from "./[id]/invite/invitation-form";
 
@@ -23,7 +22,7 @@ export async function createInterview(form: FormData): Promise<ActionResult<{ id
     },
     headers: idempotency(form),
   });
-  if (result.response.ok && result.data) redirect(`/org/interviews/${result.data.id}`);
+  if (result.response.ok && result.data) return redirectToPage(`/org/interviews/${result.data.id}`);
   return settle(result);
 }
 

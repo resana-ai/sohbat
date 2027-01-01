@@ -1,9 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/action-result";
-import { idempotency, settle, text } from "@/lib/actions";
+import { idempotency, redirectToPage, settle, text } from "@/lib/actions";
 import { api } from "@/lib/api/client";
 
 export async function createLive(form: FormData): Promise<ActionResult<{ id: string }>> {
@@ -37,7 +36,7 @@ export async function createLive(form: FormData): Promise<ActionResult<{ id: str
     },
     headers: idempotency(form),
   });
-  if (result.response.ok && result.data) redirect(`/org/live/${result.data.id}`);
+  if (result.response.ok && result.data) return redirectToPage(`/org/live/${result.data.id}`);
   return settle(result);
 }
 

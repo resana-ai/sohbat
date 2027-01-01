@@ -1,9 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/action-result";
-import { idempotency, int, settle, text } from "@/lib/actions";
+import { idempotency, int, redirectToPage, settle, text } from "@/lib/actions";
 import { api } from "@/lib/api/client";
 import type { KitDoc, KitView, LintView } from "@/lib/kit";
 import { kitPath } from "@/lib/kit-draft";
@@ -19,7 +18,7 @@ export async function createKit(form: FormData): Promise<ActionResult<{ id: stri
   if (source === "template") body.template_id = text(form, "template_id");
   if (source === "ad") body.job_text = text(form, "job_text");
   const result = await client.POST<{ id: string }>("/v1/kits", { body, headers: idempotency(form) });
-  if (result.response.ok && result.data) redirect(`/org/kits/${result.data.id}`);
+  if (result.response.ok && result.data) return redirectToPage(`/org/kits/${result.data.id}`);
   return settle(result);
 }
 
@@ -64,7 +63,7 @@ export async function duplicateKit(form: FormData): Promise<ActionResult<{ id: s
   const result = await client.POST<{ id: string }>(kitPath(text(form, "kit_id")) + "/duplicate", {
     headers: idempotency(form),
   });
-  if (result.response.ok && result.data) redirect(`/org/kits/${result.data.id}`);
+  if (result.response.ok && result.data) return redirectToPage(`/org/kits/${result.data.id}`);
   return settle(result);
 }
 

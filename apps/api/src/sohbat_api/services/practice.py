@@ -22,6 +22,7 @@ from sohbat_api.problems import not_found
 from sohbat_api.services import sessions as sessions_service
 from sohbat_api.services import tokens
 from sohbat_api.services.common import month_key, now
+from sohbat_api.services.invites import room_link
 from sohbat_api.settings import Settings
 from sohbat_common.ai import AiUnavailable
 from sohbat_common.bus import Bus
@@ -364,7 +365,7 @@ async def start_session(
         await bus.drop(job_import_id)
     return {
         "session_id": sess.id,
-        "room_url": f"{str(settings.room_url).rstrip('/')}/r/{token}",
+        "room_url": room_link(settings, token, sess.language),
         "mode": mode,
         "questions": len(doc["questions"]),
         "expires_at": sess.expires_at.isoformat() if sess.expires_at else None,
@@ -419,7 +420,7 @@ async def retry_question(
     await session.flush()
     return {
         "session_id": sess.id,
-        "room_url": f"{str(settings.room_url).rstrip('/')}/r/{token}",
+        "room_url": room_link(settings, token, sess.language),
         "mode": sess.mode,
         "questions": 1,
         "quota": quota,

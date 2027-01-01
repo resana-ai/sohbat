@@ -193,7 +193,7 @@ async def _send_resume_link(db: Any, platform: Any, settings: Any, sess: Session
         language=interview.language,
         title=interview.title,
         deadline=inv.expires_at,
-        link=room_link(settings, dec(inv.tenant_id, inv.token_enc)),
+        link=room_link(settings, dec(inv.tenant_id, inv.token_enc), interview.language),
     )
     try:
         await platform.send_message(

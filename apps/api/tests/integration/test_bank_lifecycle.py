@@ -96,7 +96,7 @@ async def test_preview_draft_publish_copy_and_retire(client: AsyncClient) -> Non
     preview = await ok(await client.post(path + "/preview-sessions", headers=key()), 201)
     assert preview["preview"] is True
     assert preview["session_id"]
-    assert "/r/" in preview["room_url"]
+    assert "/en/r/" in preview["room_url"]
     assert (
         await client.post(path + "/draft-questions", json={"job_text": JD}, headers=key())
     ).status_code == 409

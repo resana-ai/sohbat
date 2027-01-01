@@ -24,6 +24,7 @@ from sohbat_api.services import kits as svc
 from sohbat_api.services import tokens
 from sohbat_api.services.common import now
 from sohbat_api.services.events import audit
+from sohbat_api.services.invites import room_link
 from sohbat_common.ai import AiUnavailable
 from sohbat_common.ids import new_id
 from sohbat_common.pii import mask_pii
@@ -566,7 +567,7 @@ async def preview(
     await session.flush()
     return {
         "session_id": sess.id,
-        "room_url": f"{str(settings.room_url).rstrip('/')}/r/{token}",
+        "room_url": room_link(settings, token, kit.language),
         "preview": True,
     }
 

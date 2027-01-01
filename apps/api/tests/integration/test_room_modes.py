@@ -355,6 +355,18 @@ async def test_recorded_audio_is_uploaded_in_chunks_that_resume_and_only_with_co
         assert (await db.scalar(select(func.count()).select_from(Recording)) or 0) >= 1
 
 
+@pytest.mark.parametrize("language", ["fa", "en"])
+async def test_sent_link_uses_the_language_of_the_interview(
+    client: AsyncClient, platform: FakePlatform, language: str
+) -> None:
+    round_ = await published_round(client, language=language)
+    await invite(client, round_["interview_id"])
+    destination = "/r/" + link_token(platform)
+    text = platform.sent[-1]["text"]
+    assert destination in text
+    assert ("/en" + destination in text) is (language == "en")
+
+
 async def test_a_public_link_gives_one_session_per_phone_and_can_be_rotated(
     client: AsyncClient, anonymous: AsyncClient, platform: FakePlatform, app
 ) -> None:
@@ -385,6 +397,10 @@ async def test_a_public_link_gives_one_session_per_phone_and_can_be_rotated(
             f"/v1/interviews/{round_['interview_id']}/public-link/rotate", headers=key()
         )
     )
+    assert "/en/r/" in link
+    assert "/en/r/" in rotated["url"]
+    assert "/en/r/" in claimed["room_url"]
+    assert again["room_url"] == claimed["room_url"]
     assert rotated["url"] != link
     gone = await anonymous.get(f"/v1/room/{token}")
     assert gone.status_code == 410

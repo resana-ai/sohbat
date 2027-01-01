@@ -136,7 +136,7 @@ async def interview_view(
             retention_days=interview.retention_days,
             invitations=counts,
             public_link={
-                "url": await svc.link_url(session, settings, link),
+                "url": await svc.link_url(session, settings, link, interview.language),
                 "used": link.used_count if link else 0,
                 "max_sessions": link.max_sessions if link else 0,
             }
@@ -546,7 +546,10 @@ async def rotate(
         action="public_link.rotated",
         target=interview.id,
     )
-    return {"url": svc.room_link(settings, token), "max_sessions": link.max_sessions}
+    return {
+        "url": svc.room_link(settings, token, interview.language),
+        "max_sessions": link.max_sessions,
+    }
 
 
 def _alt_view(alt: AlternativeRequest, inv: Invitation | None) -> dict[str, Any]:

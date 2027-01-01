@@ -3,6 +3,7 @@
 import asyncio
 from datetime import timedelta
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 from fastapi import FastAPI
@@ -37,6 +38,18 @@ async def usage(app: FastAPI) -> tuple[int, float]:
         )
         account = await db.get(UserSettings, "usr_sina")
         return int(sessions or 0), account.practice_quota_used if account else 0
+
+
+@pytest.mark.parametrize(("language", "prefix"), [("fa", "/r/"), ("en", "/en/r/")])
+async def test_selected_language_reaches_a_new_practice_room(
+    client: AsyncClient, as_user: Any, language: str, prefix: str
+) -> None:
+    as_user("usr_sina", org=None)
+    body = {**TEMPLATE, "language": language}
+    started = await ok(await client.post(START, json=body, headers=key()), 201)
+    assert urlsplit(started["room_url"]).path.startswith(prefix)
+    detail = await ok(await client.get(START + "/" + started["session_id"]))
+    assert detail["language"] == language
 
 
 async def test_unaccepted_preview_stays_with_its_owner(
@@ -108,6 +121,9 @@ async def test_one_preview_in_two_tabs_and_idempotent_question_retry(
     one = await ok(await client.post(retry, headers=replay_key, json=attempt), 201)
     replay = await ok(await client.post(retry, headers=replay_key, json=attempt), 201)
     assert replay["session_id"] == one["session_id"]
+    assert urlsplit(repeated["room_url"]).path.startswith("/en/r/")
+    assert urlsplit(one["room_url"]).path.startswith("/en/r/")
+    assert replay["room_url"] == one["room_url"]
     assert one["questions"] == 1
     assert await usage(app) == (2, 1.2)
 

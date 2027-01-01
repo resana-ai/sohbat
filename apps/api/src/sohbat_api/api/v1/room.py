@@ -46,6 +46,7 @@ from sohbat_api.services import sessions as sessions_service
 from sohbat_api.services.blob import key_for
 from sohbat_api.services.common import dec, enc, now
 from sohbat_api.services.events import audit, invitation_changed
+from sohbat_api.services.invites import room_link
 from sohbat_common.ids import new_id
 from sohbat_common.media import MediaUnavailable, verify_webhook
 
@@ -242,7 +243,9 @@ async def claim(
             "invitation_token": dec(ctx.tenant_id, existing.token_enc),
             "status": existing.status,
             "existing": True,
-            "room_url": f"{str(settings.room_url).rstrip('/')}/r/{dec(ctx.tenant_id, existing.token_enc)}",
+            "room_url": room_link(
+                settings, dec(ctx.tenant_id, existing.token_enc), interview.language
+            ),
         }
     if link.used_count >= link.max_sessions:
         raise Problem(409, "link-capacity", "This public link has reached its limit")
@@ -276,7 +279,7 @@ async def claim(
         "invitation_token": new_token,
         "status": inv.status,
         "existing": False,
-        "room_url": f"{str(settings.room_url).rstrip('/')}/r/{new_token}",
+        "room_url": room_link(settings, new_token, interview.language),
     }
 
 

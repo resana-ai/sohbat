@@ -41,8 +41,9 @@ async def org_settings(session: AsyncSession, tenant_id: str) -> OrgSettings:
     return row
 
 
-def room_link(settings: Settings, token: str) -> str:
-    return f"{str(settings.room_url).rstrip('/')}/r/{token}"
+def room_link(settings: Settings, token: str, language: str) -> str:
+    prefix = "/en" if language == "en" else ""
+    return f"{str(settings.room_url).rstrip('/')}{prefix}/r/{token}"
 
 
 async def get_interview(
@@ -95,11 +96,11 @@ async def rotate_link(session: AsyncSession, interview: Interview) -> tuple[Publ
 
 
 async def link_url(
-    session: AsyncSession, settings: Settings, link: PublicLink | None
+    session: AsyncSession, settings: Settings, link: PublicLink | None, language: str
 ) -> str | None:
     if link is None:
         return None
-    return room_link(settings, dec(link.tenant_id, link.token_enc))
+    return room_link(settings, dec(link.tenant_id, link.token_enc), language)
 
 
 def rows_limit(entitlements_plan: str, limit: int | None = None) -> int:
@@ -119,7 +120,7 @@ async def _send(
     email: str | None,
     company: str,
 ) -> tuple[bool, str | None]:
-    link = room_link(settings, token)
+    link = room_link(settings, token, interview.language)
     subject, body = messages.invitation(
         language=interview.language,
         company=company,
@@ -247,7 +248,7 @@ async def create_invitations(
             outcome["csv_row"] = cand["_row"]
         if channel == "link":
             inv.status = "sent"
-            outcome["link"] = room_link(settings, token)
+            outcome["link"] = room_link(settings, token, interview.language)
         elif quiet:
             inv.delivery = [{"at": now().isoformat(), "queued": "quiet_hours"}]
             inv.status = "created"
@@ -414,7 +415,7 @@ async def remind(
         language=interview.language,
         title=interview.title,
         deadline=inv.expires_at,
-        link=room_link(settings, token),
+        link=room_link(settings, token, interview.language),
     )
     to = dec(inv.tenant_id, inv.email_enc if inv.channel == "email" else inv.phone_enc)
     try:

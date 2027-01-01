@@ -64,17 +64,38 @@ it("retains a refused or interrupted invitation and uses one receipt until input
   };
   view(action, "en", false);
   expect(await screen.findByRole("alert")).toHaveTextContent("Retry without changing");
+  await waitFor(() => expect(screen.getByText("Invite")).toBeEnabled());
   fireEvent.click(screen.getByText("Invite"));
   await screen.findByText("Review contact");
+  await waitFor(() => expect(screen.getByText("Invite")).toBeEnabled());
   fireEvent.input(screen.getByRole("textbox"), { target: { value: "Updated contact" } });
   fireEvent.click(screen.getByText("Invite"));
   await screen.findByRole("status");
+  expect(calls.map((values) => values.get("csv"))).toEqual(["Candidate list", "Candidate list", "Updated contact"]);
+  expect(calls[0]!.get("_idem")).toBeTruthy();
   expect(calls[1]!.get("_idem")).toEqual(calls[0]!.get("_idem"));
   expect(calls[2]!.get("_idem")).not.toEqual(calls[1]!.get("_idem"));
   expect(screen.getByRole("textbox")).toHaveValue("Candidate list");
   expect(screen.getByRole("button", { name: "Copy private invitation" })).toBeVisible();
   fireEvent(window, new Event("pagehide"));
   expect(screen.queryByRole("status")).toBeNull();
+});
+
+it("uses the original key if a successful response omitted the receipt", async () => {
+  const calls: FormData[] = [];
+  view(async (form) => {
+    calls.push(form);
+    if (calls.length === 1) return { ok: true };
+    return { ok: true, data: submitted };
+  });
+  expect(await screen.findByRole("alert")).toHaveTextContent("No receipt was returned");
+  await waitFor(() => expect(screen.getByText("Invite")).toBeEnabled());
+  expect(screen.getByRole("textbox")).toHaveValue("Candidate list");
+  fireEvent.click(screen.getByText("Invite"));
+  await screen.findByRole("status");
+  expect(calls).toHaveLength(2);
+  expect(calls[0]!.get("_idem")).toBeTruthy();
+  expect(calls[1]!.get("_idem")).toEqual(calls[0]!.get("_idem"));
 });
 
 it("distinguishes queued, sent and rejected contacts and hides unmapped legacy links", async () => {

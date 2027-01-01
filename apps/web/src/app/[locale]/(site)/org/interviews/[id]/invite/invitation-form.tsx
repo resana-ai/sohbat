@@ -98,12 +98,13 @@ export function InvitationForm({
         setError(result.error.title);
         return;
       }
-      key.current = null;
       const data = result.data;
       if (!data || !Array.isArray(data.items) || !Array.isArray(data.skipped)) {
         setError(t("missingReceipt"));
         return;
       }
+      // Only rotate the key once the user can inspect a receipt.
+      key.current = null;
       preserve.current = !!(data.skipped.length || data.row_errors?.length || !data.items.length);
       setReceipt(data);
     } catch (error) {

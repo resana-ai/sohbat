@@ -1,6 +1,7 @@
 import { Alert } from "@resana/ui/alert";
 import { Badge } from "@resana/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@resana/ui/card";
+import { crumbLink } from "@/components/app-link";
 import { PageHeader } from "@resana/ui/page-header";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
@@ -89,6 +90,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
     <>
       <PageHeader
         title={t("title")}
+        renderLink={crumbLink}
         breadcrumbs={[{ label: t("rounds"), href: "/org/interviews" }, { label: t("title") }]}
         meta={
           <>

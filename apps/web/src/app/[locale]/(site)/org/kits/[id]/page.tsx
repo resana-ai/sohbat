@@ -1,4 +1,5 @@
 import { Alert } from "@resana/ui/alert";
+import { crumbLink } from "@/components/app-link";
 import { PageHeader } from "@resana/ui/page-header";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { ActionButton } from "@/components/action-form";
@@ -24,6 +25,7 @@ export default async function KitPage({ params }: Props) {
     <>
       <PageHeader
         title={kit.title}
+        renderLink={crumbLink}
         breadcrumbs={[{ label: t("title"), href: "/org/kits" }, { label: kit.title }]}
         meta={
           <>

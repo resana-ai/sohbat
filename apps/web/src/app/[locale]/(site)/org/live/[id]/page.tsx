@@ -2,6 +2,7 @@ import { Alert } from "@resana/ui/alert";
 import { Badge } from "@resana/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@resana/ui/card";
 import { CopyButton } from "@resana/ui/copy-button";
+import { crumbLink } from "@/components/app-link";
 import { PageHeader } from "@resana/ui/page-header";
 import { SectionTitle } from "@resana/ui/section-title";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
@@ -46,6 +47,7 @@ export default async function LiveDetail({ params }: Props) {
     <>
       <PageHeader
         title={live.title || t("title")}
+        renderLink={crumbLink}
         breadcrumbs={[{ label: t("title"), href: "/org/live" }, { label: live.title || id }]}
         meta={
           <>

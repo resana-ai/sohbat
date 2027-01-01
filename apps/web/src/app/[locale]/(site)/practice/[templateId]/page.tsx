@@ -1,6 +1,7 @@
 import { Alert } from "@resana/ui/alert";
 import { Badge } from "@resana/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@resana/ui/card";
+import { crumbLink } from "@/components/app-link";
 import { PageHeader } from "@resana/ui/page-header";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { SignInHere } from "@/components/sign-in-here";
@@ -39,6 +40,7 @@ export default async function TemplatePage({ params }: Props) {
       <PageHeader
         title={title}
         description={template ? pick(locale, template.summary_fa, template.summary_en) : t("jobAdBody")}
+        renderLink={crumbLink}
         breadcrumbs={[{ label: t("title"), href: "/practice" }, { label: title }]}
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">

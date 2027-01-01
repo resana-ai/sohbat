@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@resana/ui/card";
 import { Field } from "@resana/ui/field";
 import { Input } from "@resana/ui/input";
 import { NativeSelect } from "@resana/ui/select";
+import { crumbLink } from "@/components/app-link";
 import { PageHeader } from "@resana/ui/page-header";
 import { SectionTitle } from "@resana/ui/section-title";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
@@ -34,6 +35,7 @@ export default async function FeedbackPage({ params }: Props) {
         title={t("title")}
         meta={<Status value={fb.status === "ready" ? "ready" : session.status} />}
         description={t("audioNote")}
+        renderLink={crumbLink}
         breadcrumbs={[{ label: "Sohbat", href: "/practice" }, { label: t("title") }]}
         actions={
           <ActionButton

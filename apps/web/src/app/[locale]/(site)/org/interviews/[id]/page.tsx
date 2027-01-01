@@ -9,7 +9,7 @@ import { Stat } from "@resana/ui/stat";
 import { Table, TBody, TD, TH, THead, TR } from "@resana/ui/table";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { ActionButton } from "@/components/action-form";
-import { AppLink } from "@/components/app-link";
+import { AppLink, crumbLink } from "@/components/app-link";
 import { Empty } from "@/components/empty";
 import { Pager } from "@/components/pager";
 import { Status } from "@/components/status";
@@ -76,6 +76,7 @@ export default async function RoundPage({ params, searchParams }: Props) {
     <>
       <PageHeader
         title={round.title}
+        renderLink={crumbLink}
         breadcrumbs={[{ label: t("title"), href: "/org/interviews" }, { label: round.title }]}
         meta={
           <>

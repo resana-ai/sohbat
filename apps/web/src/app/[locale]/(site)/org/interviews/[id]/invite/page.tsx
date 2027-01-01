@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@resana/ui/card";
 import { Field } from "@resana/ui/field";
 import { Input, Textarea } from "@resana/ui/input";
+import { crumbLink } from "@/components/app-link";
 import { PageHeader } from "@resana/ui/page-header";
 import { SectionTitle } from "@resana/ui/section-title";
 import { NativeSelect } from "@resana/ui/select";
@@ -51,6 +52,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
     <>
       <PageHeader
         title={t("invite")}
+        renderLink={crumbLink}
         breadcrumbs={[
           { label: t("title"), href: "/org/interviews" },
           { label: round.title, href: `/org/interviews/${id}` },

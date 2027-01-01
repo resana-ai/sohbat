@@ -1,5 +1,6 @@
 import { ProductFigure } from "@/components/product-figure";
 import { Alert } from "@resana/ui/alert";
+import { crumbLink } from "@/components/app-link";
 import { PageHeader } from "@resana/ui/page-header";
 import { Table, TBody, TD, TH, THead, TR } from "@resana/ui/table";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -50,6 +51,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
         <PageHeader
           title={t("compareTitle")}
           description={t("compareDescription")}
+          renderLink={crumbLink}
           breadcrumbs={[{ label: t("rounds"), href: "/org/interviews" }, { label: t("compareTitle") }]}
         />
         <ProductFigure panel links={["/org/kits", "/org/interviews"]} />

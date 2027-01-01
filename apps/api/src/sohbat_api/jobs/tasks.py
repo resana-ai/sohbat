@@ -7,11 +7,11 @@ their interval. Every task is idempotent: running it twice does nothing the seco
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import structlog
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 
 from sohbat_api import clock
 from sohbat_api.db import SessionMaker, system_session
@@ -105,21 +105,33 @@ async def remind_plans(rt: Runtime) -> dict[str, Any]:
     stats = {"reminded": 0, "paused": 0, "closed": 0}
     local_now = clock.now().astimezone(TEHRAN)
     today = local_now.date()
+    # Interview dates are stored as UTC midnights. Retry a failed follow-up only
+    # on the day after the interview, without reopening a completed plan.
+    yesterday = datetime.combine(today - timedelta(days=1), datetime.min.time(), UTC)
     async with system_session(rt.sessionmaker) as session:
         plans = (
             await session.scalars(
-                select(PracticePlan).where(PracticePlan.status.in_(("active", "paused")))
+                select(PracticePlan).where(
+                    or_(
+                        PracticePlan.status.in_(("active", "paused")),
+                        and_(
+                            PracticePlan.status == "closed",
+                            PracticePlan.interview_date == yesterday,
+                            PracticePlan.followup_sent.is_(False),
+                        ),
+                    )
+                )
             )
         ).all()
         for plan in plans:
             link = f"{str(rt.settings.web_url).rstrip('/')}/practice/plan"
-            if plan.interview_date.date() < today and plan.status != "closed":
-                plan.status = "closed"
-                plan.version += 1
-                stats["closed"] += 1
-                if not plan.followup_sent:
-                    plan.followup_sent = True
-                    await _notify(
+            if plan.interview_date.date() < today:
+                if plan.status != "closed":
+                    plan.status = "closed"
+                    plan.version += 1
+                    stats["closed"] += 1
+                if not plan.followup_sent and not in_quiet_hours(local_now):
+                    plan.followup_sent = await _notify(
                         rt,
                         plan,
                         "sohbat.plan_followup",
@@ -136,7 +148,8 @@ async def remind_plans(rt: Runtime) -> dict[str, Any]:
             slot = local_now.replace(
                 hour=reminder.hour, minute=reminder.minute, second=0, microsecond=0
             )
-            if not slot <= local_now < slot + timedelta(minutes=15):
+            # Allow one more 15-minute sweep after a rejected notification.
+            if not slot <= local_now < slot + timedelta(minutes=30):
                 continue
             if in_quiet_hours(clock.now()):
                 continue
@@ -154,13 +167,9 @@ async def remind_plans(rt: Runtime) -> dict[str, Any]:
                     Session.created_at > clock.now() - timedelta(hours=26),
                 )
             )
-            plan.unanswered_reminders = 0 if practiced else plan.unanswered_reminders + 1
-            if plan.unanswered_reminders >= 3:
-                plan.status = "paused"
-                plan.version += 1
-                plan.last_reminded_on = today
-                stats["paused"] += 1
-                await _notify(
+            unanswered = 0 if practiced else plan.unanswered_reminders + 1
+            if unanswered >= 3:
+                sent = await _notify(
                     rt,
                     plan,
                     "sohbat.plan_continue",
@@ -168,28 +177,36 @@ async def remind_plans(rt: Runtime) -> dict[str, Any]:
                     "چند روز تمرین نکردی؛ برنامه متوقف شد. هر وقت خواستی ادامه بده.",
                     link,
                 )
+            else:
+                sent = await _notify(
+                    rt,
+                    plan,
+                    "sohbat.plan_reminder",
+                    "تمرین امروز",
+                    f"امروز {day['minutes']} دقیقه تمرین داری.",
+                    link,
+                )
+            if not sent:
                 continue
+            plan.unanswered_reminders = unanswered
             plan.last_reminded_on = today
-            stats["reminded"] += 1
-            await _notify(
-                rt,
-                plan,
-                "sohbat.plan_reminder",
-                "تمرین امروز",
-                f"امروز {day['minutes']} دقیقه تمرین داری.",
-                link,
-            )
+            if unanswered >= 3:
+                plan.status = "paused"
+                plan.version += 1
+                stats["paused"] += 1
+            else:
+                stats["reminded"] += 1
     return stats
 
 
 async def _notify(
     rt: Runtime, plan: PracticePlan, template: str, title: str, message: str, link: str
-) -> None:
+) -> bool:
     channel = (
         plan.channel if plan.channel in {"email", "sms", "telegram", "bale", "push"} else "email"
     )
     try:
-        await rt.platform.notify(
+        receipt = await rt.platform.notify(
             Notification(
                 recipient=Recipient(user_id=plan.user_id),
                 template=template,
@@ -201,6 +218,8 @@ async def _notify(
         )
     except Exception as exc:
         log.warning("plan_notification_failed", error=type(exc).__name__)
+        return False
+    return bool(receipt)
 
 
 async def close_orphans(rt: Runtime) -> dict[str, Any]:

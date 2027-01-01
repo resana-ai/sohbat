@@ -13,6 +13,7 @@ Prepare a support interview with a published kit and a text round. Inspect instr
 | [Work on one answer](features.md#topic-feedback-retry) | After practice, open a completed session in the practice history and wait for feedback. |
 | [Schedule practice days](features.md#topic-practice-plan) | A signed-in learner opens Practice → Practice plan. |
 | [Create an interview kit](features.md#topic-structured-kit) | An authorized hiring team member opens Interview kits → New kit. |
+| [Build an interview question bank](features.md#topic-question-bank) | Open Hiring → Question bank in the organization that owns the interview. Decide which competency a good answer should demonstrate. |
 | [Set up an interview round](features.md#topic-interview-round) | A recruiter with a published kit opens Interviews → New interview. |
 | [Invite applicants](features.md#topic-interview-invitations) | A recruiter opens a configured interview round and selects Invite. |
 | [Handle a request for a person](features.md#topic-human-alternative) | An authorized team member opens Requests and checks the alternative-path and human-review queues. |
@@ -200,6 +201,44 @@ Review any generated draft. Remove blocked questions about sensitive personal ch
 - [`sohbat.preview_kit`](../../../apps/web/public/reference/index.html?lang=en&product=sohbat&section=tools&item=write+sohbat.preview_kit)
 
 [Interactive chapter](../../explore.html?lang=en#guide/structured-kit) · [All features](features.md)
+
+<a id="topic-question-bank"></a>
+
+## Build an interview question bank
+
+<p align="center"><img src="../figures/guide-question-bank.svg" alt="Build an interview question bank" width="496"></p>
+
+Open Hiring → Question bank in the organization that owns the interview. Decide which competency a good answer should demonstrate.
+
+### Steps
+
+1. Name the competency and enter the required Persian question.
+2. Add an English version if needed.
+3. Choose behavioral, technical or situational.
+4. Enter up to four follow-up prompts, one per line, with at most 400 characters each.
+
+### Worked example
+
+For incident handling, ask a support lead to describe a recent outage. Add two follow-ups asking what they checked first and how they told customers about the recovery.
+
+Find one question card with the intended competency and two separate follow-ups. A question in the bank does not by itself start a round or invite a candidate.
+
+### Check the result
+
+Choose Add to bank. Locate the new question by its competency, read its wording in the interview language and inspect the status badge. Review any warning before using the question in an interview.
+
+> **Field note**
+>
+> Write follow-ups that ask for observable actions. Read the card in each interview language before preparing the kit.
+
+### Related API operations and tools
+
+- [`GET /v1/question-bank`](../../../apps/web/public/reference/index.html?lang=en&product=sohbat&section=api&item=get+%2Fv1%2Fquestion-bank)
+- [`POST /v1/question-bank`](../../../apps/web/public/reference/index.html?lang=en&product=sohbat&section=api&item=post+%2Fv1%2Fquestion-bank)
+- [`sohbat.list_question_bank`](../../../apps/web/public/reference/index.html?lang=en&product=sohbat&section=tools&item=read+sohbat.list_question_bank)
+- [`sohbat.add_bank_question`](../../../apps/web/public/reference/index.html?lang=en&product=sohbat&section=tools&item=write+sohbat.add_bank_question)
+
+[Interactive chapter](../../explore.html?lang=en#guide/question-bank) · [All features](features.md)
 
 <a id="topic-interview-round"></a>
 

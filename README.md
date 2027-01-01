@@ -7,7 +7,7 @@
 Sohbat gives interviewers a shared set of questions and criteria for each round. Use AI to prepare an interview kit, check the invitations and compare notes against the same evidence when the panel meets.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="12 Guides" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="13 Guides" height="28"></a>
 <a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="122 API" height="28"></a>
 <a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="2 Workflows" height="28"></a>
 <a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="82 MCP tools" height="28"></a>
@@ -22,7 +22,7 @@ Sohbat gives interviewers a shared set of questions and criteria for each round.
 </p>
 
 <p align="center">
-<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual</a>
+<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual (open from checkout)</a>
 </p>
 
 <p align="center">
@@ -48,7 +48,9 @@ Give every conversation a clear question and a fair review. AI interviews from p
 
 Prepare a support interview with a published kit and a text round. Inspect instructions and the human alternative before inviting anyone. After the interview, compare the evidence with the published rubric.
 
-![Sohbat workspace in English](docs/images/workspace.png)
+**[Find a template by role, language and interview length, or start one from a role template.](docs/guide/en/features.md#topic-structured-kit)**
+
+![Find a template by role, language and interview length, or start one from a role template.](docs/images/workspace.png)
 
 ### Follow the workflow
 
@@ -60,7 +62,7 @@ Prepare a support interview with a published kit and a text round. Inspect instr
 | 2 | [Set up an interview round](docs/guide/en/features.md#topic-interview-round) | Confirm the locked kit version and question order before inviting anyone. |
 | 3 | [Invite applicants](docs/guide/en/features.md#topic-interview-invitations) | Check the invitation list. After rotating a public link, verify the previous one has expired. |
 
-**[Filter interview rounds and select a published scorecard for a new round.](docs/guide/en/features.md)**
+**[Filter interview rounds and select a published scorecard for a new round.](docs/guide/en/features.md#topic-interview-round)**
 
 ![Filter interview rounds and select a published scorecard for a new round.](docs/images/workflow.png)
 
@@ -69,7 +71,7 @@ Prepare a support interview with a published kit and a text round. Inspect instr
 
 Workspace search exposes interview round and kit metadata to eligible recruiters. Open the source interview for protected material. Consent to record and access to interview evidence are separate decisions.
 
-**[Check which candidates accepted an invitation to a web development interview.](docs/guide/en/features.md)**
+**[Check which candidates accepted an invitation to a web development interview.](docs/guide/en/features.md#topic-interview-invitations)**
 
 ![Check which candidates accepted an invitation to a web development interview.](docs/images/detail.png)
 
@@ -77,7 +79,7 @@ Workspace search exposes interview round and kit metadata to eligible recruiters
 
 Pick one competency, then add a question that asks for a specific example. Write down what would count as evidence before you invite anyone. Use the same starting questions for each person in the round.
 
-**[Draft interview questions by competency and keep the wording in the question bank.](docs/guide/en/features.md)**
+**[Draft interview questions by competency and keep the wording in the question bank.](docs/guide/en/features.md#topic-question-bank)**
 
 ![Draft interview questions by competency and keep the wording in the question bank.](docs/images/page.png)
 
@@ -122,7 +124,7 @@ sequenceDiagram
 > [!CAUTION]
 > An interview transcript can contain private details. Keep evidence inside the authorized round and share only the parts needed for the scorecard.
 
-**[Prepare one invitation or review a CSV list for the whole round.](docs/guide/en/features.md)**
+**[Prepare one invitation or review a CSV list for the whole round.](docs/guide/en/features.md#topic-interview-invitations)**
 
 ![Prepare one invitation or review a CSV list for the whole round.](docs/images/context.png)
 
@@ -154,7 +156,7 @@ flowchart LR
 
 </details>
 
-**122 documented HTTP operations** · **82 MCP tools** · **2 guided workflows** · **12 feature guides**
+**122 documented HTTP operations** · **82 MCP tools** · **2 guided workflows** · **13 feature guides**
 
 Use the [interface inventory](docs/guide/en/interfaces.md) to identify the operation and its product. The [interactive reference](apps/web/public/reference/index.html) includes the exported request and response definitions. A registered tool still needs the relevant user's access and an enabled product.
 

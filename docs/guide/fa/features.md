@@ -13,6 +13,7 @@
 | [بهبود یک پاسخ](features.md#topic-feedback-retry) | پس از تمرین، جلسهٔ تکمیل‌شده را در تاریخچه باز کنید و منتظر آماده شدن بازخورد بمانید. |
 | [زمان‌بندی تمرین](features.md#topic-practice-plan) | پس از ورود، از تمرین به برنامهٔ تمرین بروید. |
 | [ساخت بستهٔ مصاحبه](features.md#topic-structured-kit) | عضو مجاز تیم استخدام از بسته‌های مصاحبه، بستهٔ جدید را انتخاب می‌کند. |
+| [بانک پرسش مصاحبه بسازید](features.md#topic-question-bank) | در سازمان برگزارکنندهٔ مصاحبه، از بخش استخدام وارد بانک سؤال شوید. پیش از نوشتن سؤال مشخص کنید پاسخ خوب باید کدام شایستگی را نشان دهد. |
 | [راه‌اندازی دور مصاحبه](features.md#topic-interview-round) | مسئول استخدام با یک بستهٔ منتشرشده در بخش مصاحبه‌ها، مصاحبهٔ جدید را انتخاب می‌کند. |
 | [دعوت از کاندیدها](features.md#topic-interview-invitations) | مسئول استخدام یک دور آمادهٔ مصاحبه را باز می‌کند و دعوت را می‌زند. |
 | [رسیدگی به درخواست مسیر انسانی](features.md#topic-human-alternative) | عضو مجاز تیم در بخش درخواست‌ها، صف مسیر جایگزین و صف بررسی یک نفر را می‌بیند. |
@@ -201,6 +202,44 @@
 - [`sohbat.preview_kit`](../../../apps/web/public/reference/index.html?lang=fa&product=sohbat&section=tools&item=write+sohbat.preview_kit)
 
 [صفحهٔ تعاملی](../../explore.html?lang=fa#guide/structured-kit) · [همهٔ قابلیت‌ها](features.md)
+
+<a id="topic-question-bank"></a>
+
+## بانک پرسش مصاحبه بسازید
+
+<p align="center"><img src="../figures/guide-question-bank.svg" alt="بانک پرسش مصاحبه بسازید" width="496"></p>
+
+در سازمان برگزارکنندهٔ مصاحبه، از بخش استخدام وارد بانک سؤال شوید. پیش از نوشتن سؤال مشخص کنید پاسخ خوب باید کدام شایستگی را نشان دهد.
+
+### مراحل انجام
+
+1. نام شایستگی و متن فارسی سؤال را وارد کنید.
+2. اگر لازم است متن انگلیسی را هم بنویسید.
+3. نوع رفتاری، فنی یا موقعیتی را برگزینید.
+4. حداکثر چهار پرسش تکمیلی، هر کدام در یک سطر و تا ۴۰۰ نویسه، وارد کنید.
+
+### نمونهٔ عملی
+
+برای سنجش مدیریت رخداد، از سرپرست پشتیبانی بخواهید یک قطعی اخیر را توصیف کند. در دو سطر جدا بپرسید اول چه چیزی را بررسی کرد و چگونه رفع مشکل را به مشتریان خبر داد.
+
+یک کارت با نام شایستگی مورد نظر و دو پرسش تکمیلی جدا پیدا کنید. ثبت سؤال در بانک به‌خودی‌خود دور مصاحبه را شروع نمی‌کند و دعوتی نمی‌فرستد.
+
+### بررسی نتیجه
+
+افزودن به بانک را بزنید. پرسش را از روی شایستگی پیدا کنید، متن را به زبان مصاحبه بخوانید و وضعیت کنار آن را ببینید. پیش از استفاده در مصاحبه، دلیل هشدارها را بررسی کنید.
+
+> **نکتهٔ کاربردی**
+>
+> در پرسش تکمیلی از داوطلب بخواهید اقدام مشخصی را شرح دهد. پیش از آماده‌سازی الگو، کارت را به هر زبان مصاحبه بخوانید.
+
+### رابط‌ها و ابزارهای این کار
+
+- [`GET /v1/question-bank`](../../../apps/web/public/reference/index.html?lang=fa&product=sohbat&section=api&item=get+%2Fv1%2Fquestion-bank)
+- [`POST /v1/question-bank`](../../../apps/web/public/reference/index.html?lang=fa&product=sohbat&section=api&item=post+%2Fv1%2Fquestion-bank)
+- [`sohbat.list_question_bank`](../../../apps/web/public/reference/index.html?lang=fa&product=sohbat&section=tools&item=read+sohbat.list_question_bank)
+- [`sohbat.add_bank_question`](../../../apps/web/public/reference/index.html?lang=fa&product=sohbat&section=tools&item=write+sohbat.add_bank_question)
+
+[صفحهٔ تعاملی](../../explore.html?lang=fa#guide/question-bank) · [همهٔ قابلیت‌ها](features.md)
 
 <a id="topic-interview-round"></a>
 

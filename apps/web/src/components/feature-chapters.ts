@@ -26,6 +26,11 @@ export const chapters = [
     fa: "ساخت بستهٔ مصاحبه",
   },
   {
+    id: "question-bank",
+    en: "Build an interview question bank",
+    fa: "بانک پرسش مصاحبه بسازید",
+  },
+  {
     id: "interview-round",
     en: "Set up an interview round",
     fa: "راه‌اندازی دور مصاحبه",

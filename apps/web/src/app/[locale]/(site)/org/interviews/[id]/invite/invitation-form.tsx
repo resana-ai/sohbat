@@ -74,7 +74,7 @@ export function InvitationForm({
   const [receipt, setReceipt] = useState<InviteReceipt>();
   const [error, setError] = useState<string>();
   const key = useRef<string | null>(null);
-  const preserve = useRef(true);
+  const [draft, setDraft] = useState(0);
   const feedback = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
 
@@ -88,7 +88,6 @@ export function InvitationForm({
   }, [receipt, error]);
 
   async function submit(values: FormData) {
-    preserve.current = true;
     setError(undefined);
     setReceipt(undefined);
     try {
@@ -105,7 +104,11 @@ export function InvitationForm({
       }
       // Only rotate the key once the user can inspect a receipt.
       key.current = null;
-      preserve.current = !!(data.skipped.length || data.row_errors?.length || !data.items.length);
+      // Show the fresh fields and the receipt in the same render. A partial
+      // result leaves the source rows in place for the next correction.
+      if (data.items.length && !data.skipped.length && !data.row_errors?.length) {
+        setDraft((version) => version + 1);
+      }
       setReceipt(data);
     } catch (error) {
       unstable_rethrow(error);
@@ -123,12 +126,14 @@ export function InvitationForm({
         ref={form}
         onInput={() => {
           key.current = null;
+          setReceipt(undefined);
+          setError(undefined);
         }}
-        onReset={(e) => {
-          if (preserve.current) e.preventDefault();
-        }}
+        onResetCapture={(event) => event.preventDefault()}
       >
-        <InviteFields locked={links.length > 0}>{children}</InviteFields>
+        <InviteFields key={draft} locked={links.length > 0}>
+          {children}
+        </InviteFields>
       </form>
       <div tabIndex={-1} ref={feedback} className="mt-3 space-y-2 text-sm">
         {error ? <p role="alert">{error}</p> : null}

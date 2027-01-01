@@ -111,3 +111,48 @@ it("distinguishes queued, sent and rejected contacts and hides unmapped legacy l
   expect(screen.getByText(/CSV row 5/)).toHaveTextContent("valid mobile number");
   expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
 });
+
+it("shows a fresh draft after a full send and retires the receipt on the next edit", async () => {
+  const action = vi.fn<FormAction<InviteReceipt>>().mockResolvedValue({
+    ok: true,
+    data: { items: [{ status: "sent" }], skipped: [] },
+  });
+  renderUI(
+    <InvitationForm action={action}>
+      <input aria-label="Contact" name="contact" />
+      <select aria-label="Channel" name="channel" defaultValue="link">
+        <option value="link">Link</option>
+        <option value="email">Email</option>
+      </select>
+      <button type="submit">Invite</button>
+    </InvitationForm>,
+    "en",
+  );
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "email" } });
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "First contact" } });
+  fireEvent.click(screen.getByText("Invite"));
+  expect(await screen.findByRole("status")).toHaveTextContent("1 sent");
+  expect(screen.getByRole("textbox")).toHaveValue("");
+  expect(screen.getByRole("combobox")).toHaveValue("link");
+  await waitFor(() => expect(screen.getByText("Invite")).toBeEnabled());
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "Next contact" } });
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByRole("textbox")).toHaveValue("Next contact");
+  expect(action).toHaveBeenCalledTimes(1);
+});
+
+it("keeps an edited file intact for correcting rejected rows", async () => {
+  renderUI(
+    <InvitationForm bulk action={async () => ({ ok: true, data: submitted })}>
+      <textarea aria-label="List" name="csv" defaultValue="Initial text" />
+      <button type="submit">Invite</button>
+    </InvitationForm>,
+    "en",
+  );
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "Corrected text" } });
+  fireEvent.click(screen.getByText("Invite"));
+  await screen.findByRole("status");
+  fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
+  await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
+  expect(screen.getByRole("textbox")).toHaveValue("Corrected text");
+});
